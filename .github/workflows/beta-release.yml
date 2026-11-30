@@ -5,11 +5,9 @@ on:
     branches:
       - main
       - refactored-library
+    # Only what ships to users; tests, docs, CI and dev dependencies don't cut a beta.
     paths:
-      - "**.py"
-      - "custom_components/**/manifest.json"
-      - "pyproject.toml"
-      - "uv.lock"
+      - "custom_components/**"
 
 jobs:
   check-tag:
