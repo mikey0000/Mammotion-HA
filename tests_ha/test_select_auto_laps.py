@@ -8,10 +8,9 @@ service, and the settings the next route is built from are read back.
 """
 
 from collections.abc import AsyncIterator, Iterator
-from typing import Any
-from unittest.mock import create_autospec, patch
 
 import pytest
+from ble_only_entry_support import async_set_up_ble_only_entry, ble_only_platforms
 from homeassistant.components.select import (
     ATTR_OPTION,
     ATTR_OPTIONS,
@@ -21,9 +20,6 @@ from homeassistant.components.select import DOMAIN as SELECT_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
-from pymammotion.client import MammotionClient
-from pymammotion.data.model.device import MowingDevice
-from pymammotion.device.handle import DeviceHandle
 from pymammotion.http.model.product_params import (
     ProductParam,
     ProductParamData,
@@ -34,17 +30,13 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache,
 )
 
-import custom_components.mammotion as integration
 from custom_components.mammotion.config import async_get_store
 from custom_components.mammotion.const import (
-    CONF_BLE_DEVICES,
-    CONF_HAS_CLOUD_ACCOUNT,
     DOMAIN,
 )
 from custom_components.mammotion.coordinator import MammotionReportUpdateCoordinator
 
 _MOWER = "Luba-VA123456"
-_MOWER_MAC = "aa:bb:cc:dd:ee:ff"
 _PRODUCT_KEY = "uY54W5rM8YH"
 _INT_MOD = "113"
 _PERIMETER_LAPS_ENTITY_ID = "select.garden_luba_va123456_perimeter_mowing_laps"
@@ -52,34 +44,10 @@ _LAPS = ["0", "1", "2", "3", "4"]
 _LAPS_WITH_AUTO = [*_LAPS, "100"]
 
 
-def _client() -> Any:
-    """Return a specced client that keeps the BLE-only record setup hands it."""
-    devices: dict[str, MowingDevice] = {}
-
-    async def _add_ble_only_device(
-        *, device_name: str, initial_device: MowingDevice, **_kwargs: Any
-    ) -> None:
-        devices.setdefault(device_name, initial_device)
-
-    client = create_autospec(MammotionClient, instance=True)
-    client.mower.return_value = create_autospec(DeviceHandle, instance=True)
-    client.add_ble_only_device.side_effect = _add_ble_only_device
-    client.get_device_by_name.side_effect = devices.get
-    client.to_cache.return_value = {}
-    client.aliyun_device_list = []
-    client.mammotion_device_list = []
-    return client
-
-
 @pytest.fixture(autouse=True)
 def held_back() -> Iterator[None]:
     """Hold back the client, the device bring-up and every platform but select."""
-    with (
-        patch.object(integration, "MammotionClient", autospec=True) as client_cls,
-        patch.object(integration, "PLATFORMS", [Platform.SELECT]),
-        patch.object(integration, "_async_bring_up_devices", autospec=True),
-    ):
-        client_cls.return_value = _client()
+    with ble_only_platforms(Platform.SELECT):
         yield
 
 
@@ -89,14 +57,7 @@ async def entry(hass: HomeAssistant) -> AsyncIterator[MockConfigEntry]:
 
     Restore-cache tests seed the cache before requesting this fixture.
     """
-    loaded = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=_MOWER,
-        data={CONF_HAS_CLOUD_ACCOUNT: False, CONF_BLE_DEVICES: {_MOWER: _MOWER_MAC}},
-    )
-    loaded.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(loaded.entry_id)
-    await hass.async_block_till_done()
+    loaded = await async_set_up_ble_only_entry(hass, _MOWER)
     yield loaded
     assert await hass.config_entries.async_unload(loaded.entry_id)
 

@@ -12,10 +12,10 @@ import json
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 from types import MethodType, SimpleNamespace
-from typing import Any
-from unittest.mock import AsyncMock, create_autospec, patch
+from unittest.mock import AsyncMock
 
 import pytest
+from ble_only_entry_support import async_set_up_ble_only_entry, ble_only_platforms
 from homeassistant.components.number import (
     ATTR_MAX,
     ATTR_MIN,
@@ -35,16 +35,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
-from pymammotion.client import MammotionClient
 from pymammotion.data.model.device import MowingDevice
 from pymammotion.data.model.device_config import OperationSettings
-from pymammotion.device.handle import DeviceHandle
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-import custom_components.mammotion as integration
 from custom_components.mammotion.const import (
-    CONF_BLE_DEVICES,
-    CONF_HAS_CLOUD_ACCOUNT,
     DOMAIN,
 )
 from custom_components.mammotion.coordinator import MammotionBaseUpdateCoordinator
@@ -52,7 +47,6 @@ from custom_components.mammotion.coordinator import MammotionBaseUpdateCoordinat
 _ROOT = Path(__file__).parent.parent / "custom_components" / "mammotion"
 _KEY = "ride_boundary_distance"
 _MOWER = "Luba-VA123456"
-_MOWER_MAC = "aa:bb:cc:dd:ee:ff"
 
 _SUPPORTED = [
     "Luba-VA123456",
@@ -65,56 +59,17 @@ _SUPPORTED = [
 _UNSUPPORTED = ["Luba-VS123456", "Yuka-123456"]
 
 
-def _client() -> Any:
-    """Return a specced client that keeps the BLE-only record setup hands it."""
-    devices: dict[str, MowingDevice] = {}
-
-    async def _add_ble_only_device(
-        *, device_name: str, initial_device: MowingDevice, **_kwargs: Any
-    ) -> None:
-        devices.setdefault(device_name, initial_device)
-
-    client = create_autospec(MammotionClient, instance=True)
-    client.mower.return_value = create_autospec(DeviceHandle, instance=True)
-    client.add_ble_only_device.side_effect = _add_ble_only_device
-    client.get_device_by_name.side_effect = devices.get
-    client.to_cache.return_value = {}
-    client.aliyun_device_list = []
-    client.mammotion_device_list = []
-    return client
-
-
 @pytest.fixture(autouse=True)
 def held_back() -> Iterator[None]:
     """Hold back the client, the device bring-up and every platform but number and select."""
-
-    with (
-        patch.object(
-            integration, "MammotionClient", side_effect=lambda **_kwargs: _client()
-        ),
-        patch.object(integration, "PLATFORMS", [Platform.NUMBER, Platform.SELECT]),
-        patch.object(integration, "_async_bring_up_devices", autospec=True),
-    ):
+    with ble_only_platforms(Platform.NUMBER, Platform.SELECT):
         yield
-
-
-async def _set_up(hass: HomeAssistant, name: str) -> MockConfigEntry:
-    """Set up a BLE-only entry for *name*; nothing here talks to a mower."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=name,
-        data={CONF_HAS_CLOUD_ACCOUNT: False, CONF_BLE_DEVICES: {name: _MOWER_MAC}},
-    )
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    return entry
 
 
 @pytest.fixture
 async def entry(hass: HomeAssistant) -> AsyncIterator[MockConfigEntry]:
     """Load an entry for a supported mower and unload it after the test."""
-    loaded = await _set_up(hass, _MOWER)
+    loaded = await async_set_up_ble_only_entry(hass, _MOWER)
     yield loaded
     assert await hass.config_entries.async_unload(loaded.entry_id)
 
@@ -150,7 +105,7 @@ async def test_the_number_exists_only_for_the_apps_models(
     hass: HomeAssistant, name: str, expected: bool
 ) -> None:
     """Created for exactly the models the app offers the row on."""
-    entry = await _set_up(hass, name)
+    entry = await async_set_up_ble_only_entry(hass, name)
 
     assert (_entity_id(hass, NUMBER_DOMAIN, name, _KEY) is not None) is expected
     assert await hass.config_entries.async_unload(entry.entry_id)

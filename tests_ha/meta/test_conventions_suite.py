@@ -90,7 +90,7 @@ UNSPECCED_MAGICMOCKS: dict[str, int] = {
     "test_task_area_sensors.py": 1,
     "test_task_enabled_readback.py": 8,
     "test_transport_switch_restore.py": 8,
-    "test_unload_credentials.py": 6,
+    "test_unload_credentials.py": 1,
     "test_wildlife_safety_gate.py": 4,
 }
 

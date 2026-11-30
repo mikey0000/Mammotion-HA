@@ -8,9 +8,9 @@ report coordinator's ``async_set_updated_data`` as pushed frames do at runtime.
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import timedelta
-from unittest.mock import create_autospec, patch
 
 import pytest
+from ble_only_entry_support import async_set_up_ble_only_entry, ble_only_platforms
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import (
     ATTR_GPS_ACCURACY,
@@ -21,43 +21,16 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pymammotion.client import MammotionClient
-from pymammotion.data.model.device import MowingDevice
-from pymammotion.device.handle import DeviceHandle
 from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
     async_capture_events,
 )
 
-import custom_components.mammotion as mammotion_init
-from custom_components.mammotion.const import ATTR_DIRECTION, CONF_BLE_DEVICES, DOMAIN
+from custom_components.mammotion.const import ATTR_DIRECTION
 from custom_components.mammotion.coordinator import MammotionReportUpdateCoordinator
 
 _MOWER = "Luba-VS123456"
-_MOWER_MAC = "aa:bb:cc:dd:ee:ff"
 #: How often a docked mower pushes a report frame.
 _PUSH_INTERVAL = timedelta(seconds=15)
-
-
-def _client() -> MammotionClient:
-    """Return a client stand-in that keeps the one device record the tracker reads.
-
-    ``restore_device`` replaces that record, as the real handle does.
-    """
-    records: dict[str, MowingDevice] = {}
-    handle = create_autospec(DeviceHandle, instance=True)
-    handle.restore_device.side_effect = lambda record: records.__setitem__(
-        _MOWER, record
-    )
-    client = create_autospec(MammotionClient, instance=True)
-    client.add_ble_only_device.side_effect = (
-        lambda *, device_name, initial_device, **_kwargs: records.setdefault(
-            device_name, initial_device
-        )
-    )
-    client.get_device_by_name.side_effect = records.get
-    client.mower.return_value = handle
-    return client
 
 
 @dataclass
@@ -102,20 +75,8 @@ class _Tracker:
 @pytest.fixture
 async def tracker(hass: HomeAssistant) -> AsyncIterator[_Tracker]:
     """Set the entry up for real with only the tracker platform and no device I/O."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=_MOWER_MAC,
-        data={CONF_BLE_DEVICES: {_MOWER: _MOWER_MAC}},
-    )
-    entry.add_to_hass(hass)
-    with (
-        patch.object(mammotion_init, "MammotionClient", autospec=True) as client_cls,
-        patch.object(mammotion_init, "PLATFORMS", [Platform.DEVICE_TRACKER]),
-        patch.object(mammotion_init, "_async_bring_up_devices", autospec=True),
-    ):
-        client_cls.return_value = _client()
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+    with ble_only_platforms(Platform.DEVICE_TRACKER):
+        entry = await async_set_up_ble_only_entry(hass, _MOWER)
         (registered,) = er.async_entries_for_config_entry(
             er.async_get(hass), entry.entry_id
         )

@@ -13,10 +13,10 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from ble_only_entry_support import ble_only_client
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pymammotion.data.model.device import MowingDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.mammotion.const import (
@@ -39,31 +39,9 @@ _OTHER_ACCOUNT_ID = "20002"
 
 def _setup_client(account_id: str, cache: dict[str, Any]) -> MagicMock:
     """Return the client ``async_setup_entry`` builds, logged in to *account_id*."""
-    devices: dict[str, Any] = {}
-    handles: dict[str, MagicMock] = {}
-
-    def _handle(name: str) -> MagicMock:
-        if name not in handles:
-            handle = MagicMock(device_name=name)
-            handle.stop = AsyncMock()
-            handles[name] = handle
-        return handles[name]
-
-    async def _add_ble_only_device(
-        *, device_name: str, initial_device: MowingDevice, **_kwargs: Any
-    ) -> None:
-        devices.setdefault(device_name, initial_device)
-
-    client = MagicMock()
-    client.mower = MagicMock(side_effect=_handle)
-    client.get_device_by_name = MagicMock(side_effect=devices.get)
-    client.add_ble_only_device = AsyncMock(side_effect=_add_ble_only_device)
-    client.remove_device = AsyncMock()
-    client.stop = AsyncMock()
-    client.aliyun_device_list = []
-    client.mammotion_device_list = []
+    client = ble_only_client()
     client.mammotion_http.login_info.userInformation.userAccount = account_id
-    client.to_cache = MagicMock(return_value=cache)
+    client.to_cache.return_value = cache
     return client
 
 
