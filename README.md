@@ -98,6 +98,12 @@ Images and scripts for displaying Mammotion mowers on a map in Home Assistant â€
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mikey0000&repository=ha-mammotion-assets&category=plugin)
 
+### Mammotion Mow Planner Card
+
+A dashboard card to plan, preview and start a Mammotion mow from an interactive map.
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mikey0000&repository=mammotion-mow-planner-card&category=plugin)
+
 ### Mammotion GeoJSON Map Plugin
 
 A Lovelace resource that renders GeoJSON mowing areas on the map with area names and zone labels.
