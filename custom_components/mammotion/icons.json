@@ -144,23 +144,23 @@
       "task_area_status": {
         "default": "mdi:texture-box",
         "state": {
-          "UNKNOWN": "mdi:help-circle-outline",
-          "NOT_STARTED": "mdi:checkbox-blank-outline",
-          "WAITING": "mdi:timer-sand",
-          "MOWING": "mdi:robot-mower",
-          "COMPLETE": "mdi:check-circle-outline",
-          "ABORTED": "mdi:close-circle-outline"
+          "unknown": "mdi:help-circle-outline",
+          "not_started": "mdi:checkbox-blank-outline",
+          "waiting": "mdi:timer-sand",
+          "mowing": "mdi:robot-mower",
+          "complete": "mdi:check-circle-outline",
+          "aborted": "mdi:close-circle-outline"
         }
       },
       "task_area_status_short": {
         "default": "mdi:texture-box",
         "state": {
-          "UNKNOWN": "mdi:help-circle-outline",
-          "NOT_STARTED": "mdi:checkbox-blank-outline",
-          "WAITING": "mdi:timer-sand",
-          "MOWING": "mdi:robot-mower",
-          "COMPLETE": "mdi:check-circle-outline",
-          "ABORTED": "mdi:close-circle-outline"
+          "unknown": "mdi:help-circle-outline",
+          "not_started": "mdi:checkbox-blank-outline",
+          "waiting": "mdi:timer-sand",
+          "mowing": "mdi:robot-mower",
+          "complete": "mdi:check-circle-outline",
+          "aborted": "mdi:close-circle-outline"
         }
       },
       "remote_drive_state": {

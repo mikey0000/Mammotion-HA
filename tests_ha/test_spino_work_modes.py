@@ -12,10 +12,15 @@ Assistant are the ones asserted on.
 
 from types import ModuleType
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from pymammotion.data.model.device import PoolCleanerDevice
+from pymammotion.data.model.pool_state import (
+    PoolBottomType,
+    SpinoWorkMode,
+    WallMaterial,
+)
 from pymammotion.utility.device_type import DeviceType
 
 from custom_components.mammotion import select as select_platform
@@ -29,8 +34,8 @@ _PLAIN = "Spino-123456"
 _SP = "Spino-SP123456"
 _S1_NAME = "Spino-S1123456"
 
-_FOUR_MODES = ["AUTO", "FLOOR", "WALL", "ECO"]
-_SIX_MODES = ["AUTO", "FLOOR", "WALL", "ECO", "LINE", "CUSTOM"]
+_FOUR_MODES = ["auto", "floor", "wall", "eco"]
+_SIX_MODES = ["auto", "floor", "wall", "eco", "line", "custom"]
 
 
 def _spino(name: str) -> MagicMock:
@@ -79,7 +84,8 @@ async def test_the_vacuum_fan_speed_list_is_per_device(
     add_entities = MagicMock()
     await vacuum_platform.async_setup_entry(MagicMock(), entry, add_entities)
     (vacuum,) = add_entities.call_args[0][0]
-    assert vacuum.fan_speed_list == expected
+    # Fan speeds keep the enum names; only translated entity states are lower-cased.
+    assert vacuum.fan_speed_list == [mode.upper() for mode in expected]
 
 
 @pytest.mark.parametrize(
@@ -109,8 +115,8 @@ async def test_the_work_mode_sensor_also_reports_the_two_non_modes(
     """The sensor reports rather than commands, so OFF/UNKNOWN belong in it."""
     entities = await _entities(sensor_platform, name)
     assert entities["spino_work_mode"].entity_description.options == [
-        "UNKNOWN",
-        "OFF",
+        "unknown",
+        "off",
         *expected,
     ]
 
@@ -139,12 +145,53 @@ async def test_no_spino_platform_offers_a_mode_the_e1_lacks() -> None:
     (vacuum,) = add_entities.call_args[0][0]
 
     offered = {
-        *vacuum.fan_speed_list,
-        *(await _entities(select_platform, _E1))[
-            "spino_work_mode"
-        ].entity_description.options,
-        *(await _entities(sensor_platform, _E1))[
-            "spino_work_mode"
-        ].entity_description.options,
+        option.lower()
+        for option in (
+            *vacuum.fan_speed_list,
+            *(await _entities(select_platform, _E1))[
+                "spino_work_mode"
+            ].entity_description.options,
+            *(await _entities(sensor_platform, _E1))[
+                "spino_work_mode"
+            ].entity_description.options,
+        )
     }
-    assert offered.isdisjoint({"LINE", "CUSTOM", "RECHARGE"})
+    # The vacuum's fan speeds are enum names; entity options are lower-cased.
+    assert offered.isdisjoint({"line", "custom", "recharge"})
+
+
+@pytest.mark.parametrize(
+    ("key", "option", "setter", "expected"),
+    [
+        pytest.param(
+            "spino_work_mode",
+            "floor",
+            "async_set_work_mode",
+            SpinoWorkMode.FLOOR.value,
+            id="work_mode",
+        ),
+        pytest.param(
+            "spino_wall_material",
+            "sand_stone",
+            "async_set_wall_material",
+            WallMaterial.SAND_STONE.value,
+            id="wall_material",
+        ),
+        pytest.param(
+            "spino_bottom_type",
+            "curve_complex",
+            "async_set_bottom_type",
+            PoolBottomType.CURVE_COMPLEX.value,
+            id="bottom_type",
+        ),
+    ],
+)
+async def test_a_lowercase_option_sends_its_enum_value(
+    key: str, option: str, setter: str, expected: int
+) -> None:
+    """Options are lower-case state keys; the cleaner still takes the enum's value."""
+    entity = (await _entities(select_platform, _SP))[key]
+    setattr(entity.coordinator, setter, AsyncMock())
+    entity.coordinator.async_request_refresh = AsyncMock()
+    await entity.async_select_option(option)
+    getattr(entity.coordinator, setter).assert_awaited_once_with(expected)

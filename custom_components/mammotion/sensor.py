@@ -189,10 +189,10 @@ VISION_POSITIONING_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
         native_unit_of_measurement=None,
-        options=[state.name for state in VioState],
-        value_fn=lambda mower_data: (
-            VioState(mower_data.report_data.vision_info.vio_state).name
-        ),
+        options=[state.name.lower() for state in VioState],
+        value_fn=lambda mower_data: VioState(
+            mower_data.report_data.vision_info.vio_state
+        ).name.lower(),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
@@ -422,7 +422,9 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         key="activity_mode",
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
-        value_fn=lambda mower_data: device_mode(mower_data.report_data.dev.sys_status),
+        value_fn=lambda mower_data: device_mode(
+            mower_data.report_data.dev.sys_status
+        ).lower(),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
@@ -439,9 +441,9 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         key="position_mode",
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
-        value_fn=lambda mower_data: (
-            RTKPositionMode(mower_data.report_data.basestation_info.rtk_status).name
-        ),
+        value_fn=lambda mower_data: RTKPositionMode(
+            mower_data.report_data.basestation_info.rtk_status
+        ).name.lower(),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
@@ -449,9 +451,9 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
         native_unit_of_measurement=None,
-        value_fn=lambda mower_data: str(
-            PosType(mower_data.location.position_type).name
-        ),
+        value_fn=lambda mower_data: PosType(
+            mower_data.location.position_type
+        ).name.lower(),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
@@ -645,14 +647,16 @@ RTK_SENSOR_TYPES: tuple[MammotionRTKSensorEntityDescription, ...] = (
         key="position_mode",
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
-        value_fn=lambda rtk_data: RTKPositionMode(rtk_data.rtk_status).name,
+        value_fn=lambda rtk_data: RTKPositionMode(rtk_data.rtk_status).name.lower(),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionRTKSensorEntityDescription(
         key="rtk_app_connect_type",
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
-        value_fn=lambda rtk_data: AppConnectType(rtk_data.app_connect_type).name,
+        value_fn=lambda rtk_data: AppConnectType(
+            rtk_data.app_connect_type
+        ).name.lower(),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
@@ -669,8 +673,8 @@ SPINO_SENSOR_TYPES: tuple[MammotionSpinoSensorEntityDescription, ...] = (
         key="spino_status",
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
-        options=[status.name for status in SpinoSysStatus],
-        value_fn=lambda spino_data: spino_data.pool_state.sys_status.name,
+        options=[status.name.lower() for status in SpinoSysStatus],
+        value_fn=lambda spino_data: spino_data.pool_state.sys_status.name.lower(),
     ),
     MammotionSpinoSensorEntityDescription(
         key="spino_ble_rssi",
@@ -852,7 +856,7 @@ async def async_setup_entry(
             state_class=None,
             device_class=SensorDeviceClass.ENUM,
             options=[
-                mode.name
+                mode.name.lower()
                 for mode in (
                     SpinoWorkMode.UNKNOWN,
                     SpinoWorkMode.OFF,
@@ -862,7 +866,7 @@ async def async_setup_entry(
                     ),
                 )
             ],
-            value_fn=lambda spino_data: spino_data.pool_state.work_mode.name,
+            value_fn=lambda spino_data: spino_data.pool_state.work_mode.name.lower(),
             entity_category=EntityCategory.DIAGNOSTIC,
         )
         entities.extend(
@@ -1089,7 +1093,7 @@ class MammotionTaskAreaSensorEntity(MammotionBaseEntity, SensorEntity):
             self.async_write_ha_state()
 
 
-_TASK_AREA_OPTIONS: list[str] = [s.name for s in TaskAreaStatus]
+_TASK_AREA_OPTIONS: list[str] = [s.name.lower() for s in TaskAreaStatus]
 _TASK_AREA_SUFFIX = "_task_area"
 
 
@@ -1144,8 +1148,11 @@ def async_add_task_area_entities(
             device_class=SensorDeviceClass.ENUM,
             state_class=None,
             options=_TASK_AREA_OPTIONS,
-            value_fn=lambda mower_data, h=area_hash: getattr(
-                mower_data.events.work_tasks_event.hash_area_map.get(h), "name", None
+            value_fn=lambda mower_data, h=area_hash: (
+                status.name.lower()
+                if (status := mower_data.events.work_tasks_event.hash_area_map.get(h))
+                is not None
+                else None
             ),
         )
         entity = MammotionTaskAreaSensorEntity(coordinator, description)

@@ -130,7 +130,7 @@ class TestActiveJob:
 
         (entity,) = _added(add)
         assert entity.translation_placeholders == {"name": "Framsida 1"}
-        assert entity.native_value == "MOWING"
+        assert entity.native_value == "mowing"
 
     @pytest.mark.parametrize("bp_info", [0, -1])
     async def test_an_idle_mower_shows_no_zones(
@@ -196,7 +196,7 @@ class TestUnknownZone:
 
         (entity,) = _added(_sync(coordinator, _state()))
 
-        assert entity.native_value == "UNKNOWN"
+        assert entity.native_value == "unknown"
         assert entity.native_value in entity.options
 
 
@@ -340,7 +340,7 @@ def test_every_locale_translates_every_zone_status(path: Path) -> None:
         "task_area_status"
     ]
     assert "{name}" in entry["name"]
-    assert set(entry["state"]) == {status.name for status in TaskAreaStatus}
+    assert set(entry["state"]) == {status.name.lower() for status in TaskAreaStatus}
 
 
 @pytest.mark.parametrize(
@@ -369,4 +369,4 @@ def test_every_zone_status_has_an_icon() -> None:
     """Every status the sensor can show has its own icon."""
     icons = json.loads((_ROOT / "icons.json").read_text(encoding="utf-8"))
     entry = icons["entity"]["sensor"]["task_area_status"]
-    assert set(entry["state"]) == {status.name for status in TaskAreaStatus}
+    assert set(entry["state"]) == {status.name.lower() for status in TaskAreaStatus}

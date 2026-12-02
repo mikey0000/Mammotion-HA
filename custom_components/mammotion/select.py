@@ -139,26 +139,26 @@ SPINO_SELECT_ENTITIES: tuple[MammotionSpinoSelectEntityDescription, ...] = (
         key="spino_wall_material",
         # UNKNOWN (-1) is a sentinel for an unreported value, not a user choice.
         options=[
-            material.name
+            material.name.lower()
             for material in WallMaterial
             if material is not WallMaterial.UNKNOWN
         ],
-        current_fn=lambda spino_data: spino_data.pool_state.wall_material.name,
+        current_fn=lambda spino_data: spino_data.pool_state.wall_material.name.lower(),
         set_fn=lambda coordinator, value: coordinator.async_set_wall_material(
-            WallMaterial[value].value
+            WallMaterial[value.upper()].value
         ),
     ),
     MammotionSpinoSelectEntityDescription(
         key="spino_bottom_type",
         # UNKNOWN (-1) is a sentinel for an unreported value, not a user choice.
         options=[
-            bottom.name
+            bottom.name.lower()
             for bottom in PoolBottomType
             if bottom is not PoolBottomType.UNKNOWN
         ],
-        current_fn=lambda spino_data: spino_data.pool_state.bottom_type.name,
+        current_fn=lambda spino_data: spino_data.pool_state.bottom_type.name.lower(),
         set_fn=lambda coordinator, value: coordinator.async_set_bottom_type(
-            PoolBottomType[value].value
+            PoolBottomType[value.upper()].value
         ),
     ),
 )
@@ -167,9 +167,11 @@ SPINO_SELECT_ENTITIES: tuple[MammotionSpinoSelectEntityDescription, ...] = (
 AUDIO_SELECT_ENTITIES: tuple[MammotionAsyncConfigSelectEntityDescription, ...] = (
     MammotionAsyncConfigSelectEntityDescription(
         key="voice_gender",
-        options=["MAN", "WOMAN"],
+        options=["man", "woman"],
         get_fn=lambda coordinator: coordinator.data.mower_state.audio.sex,
-        set_fn=lambda coordinator, value: coordinator.async_set_voice_gender(value),
+        set_fn=lambda coordinator, value: coordinator.async_set_voice_gender(
+            value.upper()
+        ),
     ),
 )
 
@@ -444,15 +446,15 @@ async def async_setup_entry(
         work_mode_desc = MammotionSpinoSelectEntityDescription(
             key="spino_work_mode",
             options=[
-                mode.name
+                mode.name.lower()
                 for mode in SpinoWorkMode.for_device(
                     spino.coordinator.device_name,
                     spino.coordinator.device.product_key,
                 )
             ],
-            current_fn=lambda spino_data: spino_data.pool_state.work_mode.name,
+            current_fn=lambda spino_data: spino_data.pool_state.work_mode.name.lower(),
             set_fn=lambda coordinator, value: coordinator.async_set_work_mode(
-                SpinoWorkMode[value].value
+                SpinoWorkMode[value.upper()].value
             ),
         )
         async_add_entities(

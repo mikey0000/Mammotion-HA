@@ -158,29 +158,29 @@
       "position_type": {
         "name": "Gerätepositionstyp",
         "state": {
-          "AREA_BORDER_ON": "Auf der Eingrenzung",
-          "AREA_INSIDE": "Innerhalb des Bereichs",
-          "AREA_OUT": "Außerhalb des Bereichs",
-          "CHANNEL_AREA_OVERLAP": "Schnittbereich überlappen",
-          "CHANNEL_ON": "Auf der Passage",
-          "CHARGE_ON": "An der Ladestation",
-          "DUMPING_AREA_INSIDE": "Innerhalb des Entleerungsbereichs",
-          "DUMPING_OUTSIDE": "Außerhalb des Entleerungsbereichs",
-          "ABNORMAL_POSITIONING": "Positionsfehler",
-          "NO_AREAS": "Keine Bereiche gefunden",
-          "OBS_ON": "Vor einem Hindernis",
-          "TURN_AREA_INSIDE": "Innerhalb des Wendebereichs",
-          "VIRTUAL_INSIDE": "Innerhalb des virtuellen Bereichs"
+          "area_border_on": "Auf der Eingrenzung",
+          "area_inside": "Innerhalb des Bereichs",
+          "area_out": "Außerhalb des Bereichs",
+          "channel_area_overlap": "Schnittbereich überlappen",
+          "channel_on": "Auf der Passage",
+          "charge_on": "An der Ladestation",
+          "dumping_area_inside": "Innerhalb des Entleerungsbereichs",
+          "dumping_outside": "Außerhalb des Entleerungsbereichs",
+          "abnormal_positioning": "Positionsfehler",
+          "no_areas": "Keine Bereiche gefunden",
+          "obs_on": "Vor einem Hindernis",
+          "turn_area_inside": "Innerhalb des Wendebereichs",
+          "virtual_inside": "Innerhalb des virtuellen Bereichs"
         }
       },
       "visual_positioning_status": {
         "name": "Status visuelle Positionsbestimmung",
         "state": {
-          "SIGNAL_NONE": "Kein Signal",
-          "SIGNAL_INIT": "Initialisierung",
-          "SIGNAL_GOOD": "Gut",
-          "SIGNAL_BAD": "Schwach",
-          "SIGNAL_UNKNOWN": "Unbekannt"
+          "signal_none": "Kein Signal",
+          "signal_init": "Initialisierung",
+          "signal_good": "Gut",
+          "signal_bad": "Schwach",
+          "signal_unknown": "Unbekannt"
         }
       },
       "lidar_positioning_status": {
@@ -207,30 +207,30 @@
       "activity_mode": {
         "name": "Status",
         "state": {
-          "MODE_NOT_ACTIVE": "Nicht aktiv",
-          "MODE_ONLINE": "Online",
-          "MODE_OFFLINE": "Offline",
-          "MODE_DISABLE": "Deaktiviert",
-          "MODE_INITIALIZATION": "Initialisiert",
-          "MODE_READY": "Bereit",
-          "MODE_WORKING": "Arbeitet",
-          "MODE_RETURNING": "Fährt zur Ladestation",
-          "MODE_CHARGING": "Lädt",
-          "MODE_UPDATING": "Wird aktualisiert",
-          "MODE_LOCK": "Gesperrt",
-          "MODE_PAUSE": "Pausiert",
-          "MODE_MANUAL_MOWING": "Manuelles Mähen",
-          "MODE_UPDATE_SUCCESS": "Aktualisierung erfolgreich",
-          "MODE_OTA_UPGRADE_FAIL": "Aktualisierung fehlgeschlagen",
-          "MODE_JOB_DRAW": "Erstellt Bereich",
-          "MODE_OBSTACLE_DRAW": "Erstellt No-Go-Zone",
-          "MODE_CHANNEL_DRAW": "Erstellt Passage",
-          "MODE_ERASER_DRAW": "Erstellt Muster",
-          "MODE_EDIT_BOUNDARY": "Bearbeitet Begrenzung",
-          "MODE_LOCATION_ERROR": "Fehler bei Standortbestimmung",
-          "MODE_BOUNDARY_JUMP": "Begrenzung überschritten",
-          "MODE_CHARGING_PAUSE": "Laden pausiert",
-          "MODE_POWER_OFF": "Ausschalten"
+          "mode_not_active": "Nicht aktiv",
+          "mode_online": "Online",
+          "mode_offline": "Offline",
+          "mode_disable": "Deaktiviert",
+          "mode_initialization": "Initialisiert",
+          "mode_ready": "Bereit",
+          "mode_working": "Arbeitet",
+          "mode_returning": "Fährt zur Ladestation",
+          "mode_charging": "Lädt",
+          "mode_updating": "Wird aktualisiert",
+          "mode_lock": "Gesperrt",
+          "mode_pause": "Pausiert",
+          "mode_manual_mowing": "Manuelles Mähen",
+          "mode_update_success": "Aktualisierung erfolgreich",
+          "mode_ota_upgrade_fail": "Aktualisierung fehlgeschlagen",
+          "mode_job_draw": "Erstellt Bereich",
+          "mode_obstacle_draw": "Erstellt No-Go-Zone",
+          "mode_channel_draw": "Erstellt Passage",
+          "mode_eraser_draw": "Erstellt Muster",
+          "mode_edit_boundary": "Bearbeitet Begrenzung",
+          "mode_location_error": "Fehler bei Standortbestimmung",
+          "mode_boundary_jump": "Begrenzung überschritten",
+          "mode_charging_pause": "Laden pausiert",
+          "mode_power_off": "Ausschalten"
         }
       },
       "work_area": {
@@ -254,23 +254,23 @@
       "task_area_status": {
         "name": "Bereichsstatus {name}",
         "state": {
-          "NOT_STARTED": "Nicht gestartet",
-          "WAITING": "Warten",
-          "MOWING": "Mähen",
-          "COMPLETE": "Abgeschlossen",
-          "ABORTED": "Abgebrochen",
-          "UNKNOWN": "Unbekannt"
+          "not_started": "Nicht gestartet",
+          "waiting": "Warten",
+          "mowing": "Mähen",
+          "complete": "Abgeschlossen",
+          "aborted": "Abgebrochen",
+          "unknown": "Unbekannt"
         }
       },
       "task_area_status_short": {
         "name": "Aufgabe {name}",
         "state": {
-          "NOT_STARTED": "Nicht gestartet",
-          "WAITING": "Warten",
-          "MOWING": "Mähen",
-          "COMPLETE": "Abgeschlossen",
-          "ABORTED": "Abgebrochen",
-          "UNKNOWN": "Unbekannt"
+          "not_started": "Nicht gestartet",
+          "waiting": "Warten",
+          "mowing": "Mähen",
+          "complete": "Abgeschlossen",
+          "aborted": "Abgebrochen",
+          "unknown": "Unbekannt"
         }
       },
       "maintenance_distance": {
@@ -310,19 +310,19 @@
       "position_mode": {
         "name": "Positionsmodus",
         "state": {
-          "RTK_OVER_DATALINK": "Antenne über DataLink",
-          "RTK_OVER_INTERNET": "Antenne über Internet",
-          "INAVI_NET_RTK": "iNavi NetRTK",
-          "INAVI_RTK_BOX": "iNavi RTK-Box",
-          "UNKNOWN": "Unbekannt"
+          "rtk_over_datalink": "Antenne über DataLink",
+          "rtk_over_internet": "Antenne über Internet",
+          "inavi_net_rtk": "iNavi NetRTK",
+          "inavi_rtk_box": "iNavi RTK-Box",
+          "unknown": "Unbekannt"
         }
       },
       "rtk_app_connect_type": {
         "name": "Verbindungstyp",
         "state": {
-          "UNKNOWN": "Unbekannt",
-          "CON_BLE": "Bluetooth",
-          "CON_WIFI": "WLAN"
+          "unknown": "Unbekannt",
+          "con_ble": "Bluetooth",
+          "con_wifi": "WLAN"
         }
       },
       "spino_battery": {
@@ -331,29 +331,29 @@
       "spino_status": {
         "name": "Status",
         "state": {
-          "UNKNOWN": "Unbekannt",
-          "IDLE": "Im Leerlauf",
-          "PREPARE": "In Vorbereitung",
-          "WAIT_WATER": "Wartet auf Wasser",
-          "WORKING": "Arbeitet",
-          "PAUSE_GO_CHARGE": "Fährt zum Laden zurück (pausiert)",
-          "END_GO_CHARGE": "Fährt zum Laden zurück",
-          "CHARGING": "Lädt",
-          "LEAVE_DOCK": "Verlässt die Ladestation",
-          "RECALLING": "Rückkehr zur Ladestation"
+          "unknown": "Unbekannt",
+          "idle": "Im Leerlauf",
+          "prepare": "In Vorbereitung",
+          "wait_water": "Wartet auf Wasser",
+          "working": "Arbeitet",
+          "pause_go_charge": "Fährt zum Laden zurück (pausiert)",
+          "end_go_charge": "Fährt zum Laden zurück",
+          "charging": "Lädt",
+          "leave_dock": "Verlässt die Ladestation",
+          "recalling": "Rückkehr zur Ladestation"
         }
       },
       "spino_work_mode": {
         "name": "Reinigungsmodus",
         "state": {
-          "UNKNOWN": "Unbekannt",
-          "OFF": "Aus",
-          "AUTO": "Boden/Wand",
-          "FLOOR": "Boden",
-          "WALL": "Wand",
-          "ECO": "Eco",
-          "LINE": "Wasserlinie",
-          "CUSTOM": "Benutzerdefiniert"
+          "unknown": "Unbekannt",
+          "off": "Aus",
+          "auto": "Boden/Wand",
+          "floor": "Boden",
+          "wall": "Wand",
+          "eco": "Eco",
+          "line": "Wasserlinie",
+          "custom": "Benutzerdefiniert"
         }
       },
       "spino_ble_rssi": {
@@ -734,39 +734,39 @@
       "voice_gender": {
         "name": "Stimme",
         "state": {
-          "MAN": "Männlich",
-          "WOMAN": "Weiblich"
+          "man": "Männlich",
+          "woman": "Weiblich"
         }
       },
       "spino_work_mode": {
         "name": "Reinigungsmodus",
         "state": {
-          "UNKNOWN": "Unbekannt",
-          "OFF": "Aus",
-          "AUTO": "Boden/Wand",
-          "FLOOR": "Boden",
-          "WALL": "Wand",
-          "ECO": "Eco",
-          "LINE": "Wasserlinie",
-          "CUSTOM": "Benutzerdefiniert"
+          "unknown": "Unbekannt",
+          "off": "Aus",
+          "auto": "Boden/Wand",
+          "floor": "Boden",
+          "wall": "Wand",
+          "eco": "Eco",
+          "line": "Wasserlinie",
+          "custom": "Benutzerdefiniert"
         }
       },
       "spino_wall_material": {
         "name": "Wandmaterial",
         "state": {
-          "GLASS": "Fiberglas",
-          "CERAMICS": "Fliese",
-          "SAND_STONE": "Kiesel/Stein/Beton",
-          "VINYL": "Vinyl"
+          "glass": "Fiberglas",
+          "ceramics": "Fliese",
+          "sand_stone": "Kiesel/Stein/Beton",
+          "vinyl": "Vinyl"
         }
       },
       "spino_bottom_type": {
         "name": "Form des Poolbodens",
         "state": {
-          "RIGHT_ANGLE_SIMPLE": "Rechtwinklig (einfach)",
-          "RIGHT_ANGLE_COMPLEX": "Rechtwinklig (komplex)",
-          "CURVE_SIMPLE": "Gewölbt (einfach)",
-          "CURVE_COMPLEX": "Gewölbt (komplex)"
+          "right_angle_simple": "Rechtwinklig (einfach)",
+          "right_angle_complex": "Rechtwinklig (komplex)",
+          "curve_simple": "Gewölbt (einfach)",
+          "curve_complex": "Gewölbt (komplex)"
         }
       },
       "rain_protection_mode": {
