@@ -1791,7 +1791,7 @@ wheels = [
 
 [[package]]
 name = "mammotion-ha"
-version = "0.6.28b1"
+version = "0.6.28b2"
 source = { virtual = "." }
 dependencies = [
     { name = "autotyping" },
