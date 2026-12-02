@@ -152,7 +152,7 @@ def test_a_vision_device_s_real_frame_reads_good() -> None:
     """The Luba 2's valid vision block: vio_state 2, brightness 1."""
     assert (
         _DESCRIPTIONS["visual_positioning_status"].value_fn(_luba_2_extended_frame())
-        == "SIGNAL_GOOD"
+        == "signal_good"
     )
     assert (
         _DESCRIPTIONS["camera_brightness"].value_fn(_luba_2_extended_frame()) == "good"
@@ -188,13 +188,13 @@ def test_every_value_the_sensor_can_report_is_an_option(key: str) -> None:
 
 
 def test_the_enum_options_are_the_translated_states() -> None:
-    """These are the state keys the translations carry; the visual ones stay upper-case for saved history."""
+    """These are the state keys the translations carry."""
     assert _DESCRIPTIONS["visual_positioning_status"].options == [
-        "SIGNAL_UNKNOWN",
-        "SIGNAL_NONE",
-        "SIGNAL_INIT",
-        "SIGNAL_GOOD",
-        "SIGNAL_BAD",
+        "signal_unknown",
+        "signal_none",
+        "signal_init",
+        "signal_good",
+        "signal_bad",
     ]
     assert _DESCRIPTIONS["camera_brightness"].options == [
         "unknown",

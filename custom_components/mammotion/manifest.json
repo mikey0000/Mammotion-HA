@@ -1,9 +1,6 @@
 {
   "domain": "mammotion",
   "name": "Mammotion",
-  "version": "0.6.28-beta1",
-  "issue_tracker": "https://github.com/mikey0000/Mammotion-HA/issues",
-  "integration_type": "device",
   "bluetooth": [
     {
       "local_name": "Luba-*",
@@ -21,6 +18,9 @@
       "connectable": true
     }
   ],
+  "categories": [
+    "garden_plants"
+  ],
   "codeowners": [
     "@mikey0000"
   ],
@@ -29,16 +29,16 @@
     "bluetooth_adapters"
   ],
   "documentation": "https://github.com/mikey0000/Mammotion-HA/wiki",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/mikey0000/Mammotion-HA/issues",
   "loggers": [
     "pymammotion",
     "pyagorartc"
   ],
-  "iot_class": "local_push",
   "requirements": [
     "pymammotion==0.12.0",
     "pyagorartc==0.2.3"
   ],
-  "categories": [
-    "garden_plants"
-  ]
+  "version": "0.6.28-beta1"
 }

@@ -16,8 +16,8 @@ _TRANSLATIONS = _COMPONENT / "translations"
 # Keys whose English value is also correct in a given locale: loanwords the app
 # itself leaves in English ("ECO", "Vinyl"), protocol names and abbreviations.
 _SHARED_WITH_ENGLISH = {
-    "entity.select.spino_wall_material.state.VINYL": {"cs", "da", "de", "nl", "sv"},
-    "entity.select.spino_work_mode.state.ECO": {
+    "entity.select.spino_wall_material.state.vinyl": {"cs", "da", "de", "nl", "sv"},
+    "entity.select.spino_work_mode.state.eco": {
         "da",
         "de",
         "fr",
@@ -28,7 +28,7 @@ _SHARED_WITH_ENGLISH = {
         "ro",
         "sv",
     },
-    "entity.sensor.spino_work_mode.state.ECO": {
+    "entity.sensor.spino_work_mode.state.eco": {
         "da",
         "de",
         "fr",
@@ -77,8 +77,8 @@ _SHARED_WITH_ENGLISH = {
     },
     "entity.sensor.spino_status.name": {"da", "de", "nl", "sv"},
     # The app leaves state_standby untranslated in Italian too.
-    "entity.sensor.spino_status.state.IDLE": {"it"},
-    "entity.sensor.spino_status.state.PREPARE": {"it"},
+    "entity.sensor.spino_status.state.idle": {"it"},
+    "entity.sensor.spino_status.state.prepare": {"it"},
     # The app's Romanian title_buzzer is "Buzzerul".
     "entity.switch.spino_buzzer.name": {"ro"},
 }
