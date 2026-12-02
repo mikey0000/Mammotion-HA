@@ -856,9 +856,6 @@
         "name": "Fine ricarica nelle ore non di punta"
       }
     },
-    "device_tracker": {
-      "name": "Tracciamento del dispositivo"
-    },
     "event": {
       "notification": {
         "name": "Notifiche",

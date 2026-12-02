@@ -856,9 +856,6 @@
         "name": "Konec polnjenja zunaj konic"
       }
     },
-    "device_tracker": {
-      "name": "Sledenje"
-    },
     "event": {
       "notification": {
         "name": "Obvestila",

@@ -856,9 +856,6 @@
         "name": "Koniec ładowania poza szczytem"
       }
     },
-    "device_tracker": {
-      "name": "Śledzenie urządzenia"
-    },
     "event": {
       "notification": {
         "name": "Powiadomienia",

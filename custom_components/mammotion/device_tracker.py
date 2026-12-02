@@ -57,6 +57,7 @@ class MammotionTracker(MammotionBaseEntity, TrackerEntity, RestoreEntity):  # ty
     """Mammotion device tracker."""
 
     _attr_translation_key = "device_tracker"
+    _attr_name = None
 
     _attr_source_type = SourceType.GPS
 

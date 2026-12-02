@@ -856,9 +856,6 @@
         "name": "Einde opladen in daluren"
       }
     },
-    "device_tracker": {
-      "name": "Apparaat volgen"
-    },
     "event": {
       "notification": {
         "name": "Meldingen",

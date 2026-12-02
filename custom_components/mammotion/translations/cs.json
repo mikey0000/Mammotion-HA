@@ -856,9 +856,6 @@
         "name": "Konec nabíjení mimo špičku"
       }
     },
-    "device_tracker": {
-      "name": "Sledování zařízení"
-    },
     "event": {
       "notification": {
         "name": "Oznámení",

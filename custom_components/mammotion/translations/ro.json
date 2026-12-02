@@ -856,9 +856,6 @@
         "name": "Sfârșitul încărcării în afara orelor de vârf"
       }
     },
-    "device_tracker": {
-      "name": "Monitorizarea dispozitivului"
-    },
     "event": {
       "notification": {
         "name": "Notificări",

@@ -856,9 +856,6 @@
         "name": "Ende des Ladens außerhalb der Spitzenzeiten"
       }
     },
-    "device_tracker": {
-      "name": "Geräteverfolgung"
-    },
     "event": {
       "notification": {
         "name": "Benachrichtigungen",

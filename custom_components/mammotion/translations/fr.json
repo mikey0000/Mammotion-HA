@@ -856,9 +856,6 @@
         "name": "Fin de la charge en heures creuses"
       }
     },
-    "device_tracker": {
-      "name": "Suivi de l'appareil"
-    },
     "event": {
       "notification": {
         "name": "Notifications",

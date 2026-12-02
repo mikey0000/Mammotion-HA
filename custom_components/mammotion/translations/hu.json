@@ -856,9 +856,6 @@
         "name": "Csúcsidőn kívüli töltés vége"
       }
     },
-    "device_tracker": {
-      "name": "Eszközkövetés"
-    },
     "event": {
       "notification": {
         "name": "Értesítések",

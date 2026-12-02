@@ -856,9 +856,6 @@
         "name": "Off-peak charging end"
       }
     },
-    "device_tracker": {
-      "name": "Device tracking"
-    },
     "event": {
       "notification": {
         "name": "Notifications",
