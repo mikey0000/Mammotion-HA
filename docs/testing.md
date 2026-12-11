@@ -400,8 +400,10 @@ and mashumaro fields recursively), plus every model in
 JSON strings inside `mqtt_properties` (#921), and collect every field name matching
 `imei|imsi|iccid|mac|ssid|(^|_)ip($|_)|ip_address|token|key|secret|password|serial|sn$|gateway|mask`.
 Each must be in `diagnostics.TO_REDACT` or in an allow-list with the reason
-(`iot_id`, `identity_id`, `nick_name`, `lat`/`lon` per the comment in
-`diagnostics.py`). A new library field fails the test until someone decides.
+(`iot_id`, per the comment in `diagnostics.py`); no allow-listed field may be in
+`TO_REDACT`. The garden's position (`lat`/`lon`, `latitude`/`longitude`, the
+map GeoJSON's `coordinates`) and the account identity (`identity_id`,
+`identity_alias`) are redacted. A new library field fails the test until someone decides.
 Complement with a snapshot of a diagnostics dump from a fully populated
 fixture device (`tests_ha/test_diagnostics.py`).
 

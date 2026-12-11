@@ -16,20 +16,25 @@ from . import (
     MammotionSpinoData,
 )
 
-# Diagnostics get pasted into public issues.  These identify the household's
-# network rather than the device, and nothing is diagnosable from them.
-# Deliberately not redacted: iot_id, identity_id and nick_name, which are what
-# make a multi-device dump readable, and lat/lon, without which a coordinate
-# bug cannot be diagnosed at all (see PyMammotion #188).
+# Diagnostics get pasted into public issues: redact what locates the household
+# (network, SIM, the garden's coordinates) or names the cloud account.
+# iot_id and nick_name stay, so a multi-device dump stays readable.
 TO_REDACT: list[str] = [
     "ble_mac",
     "bt_mac",
+    "coordinates",
     "gateway",
     "iccid",
+    "identity_alias",
+    "identity_id",
     "imei",
     "imsi",
     "ip",
     "ip_address",
+    "lat",
+    "latitude",
+    "lon",
+    "longitude",
     "mask",
     "mnet_ip",
     "ssid",

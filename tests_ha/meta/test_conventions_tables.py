@@ -40,7 +40,6 @@ from .conventions_support import (
 #: Identifier-shaped model fields deliberately left in diagnostics, and why (§14.7).
 REDACTION_ALLOWED: dict[str, str] = {
     "iot_id": "what makes a multi-device dump readable (diagnostics.py)",
-    "identity_id": "what makes a multi-device dump readable (diagnostics.py)",
     "product_key": "names the model, the same for every unit of it",
     "category_key": "names the product category",
     "_category_key": "names the product category",
@@ -159,6 +158,11 @@ def test_diagnostics_redact_every_identifier_field() -> None:
     assert_frozen(
         undecided, UNREDACTED_FIELDS, "UNREDACTED_FIELDS", "add it to TO_REDACT or to REDACTION_ALLOWED"
     )
+
+
+def test_no_redacted_field_is_allowed() -> None:
+    """An allow-list entry for a field ``TO_REDACT`` covers is stale and misleads (§14.7)."""
+    assert set(REDACTION_ALLOWED) & set(diagnostics.TO_REDACT) == set()
 
 
 def _is_mode_collection(node: ast.AST) -> bool:

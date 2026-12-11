@@ -139,22 +139,85 @@ async def test_the_sim_and_modem_identifiers_are_redacted(hass: HomeAssistant) -
         assert secret not in str(result)
 
 
-async def test_what_makes_a_dump_readable_survives(hass: HomeAssistant) -> None:
-    """Redaction has to stop short of the fields a maintainer reads it for.
+@pytest.mark.regression
+async def test_the_garden_position_is_redacted(hass: HomeAssistant) -> None:
+    """A public dump gave away where the garden is.
 
-    iot_id and the account identity tie a dump's devices together, and lat/lon
-    are the whole subject of coordinate bugs like PyMammotion #188.
+    lat/lon (the RTK base station's) and latitude/longitude (the mower's own)
+    were kept on purpose and went into issues as-is.
     """
     rtk = RTKBaseStationDevice(name=_RTK)
     rtk.lat, rtk.lon = -0.674905, 3.059871
+    mower = MowingDevice(name=_MOWER)
+    mower.location.device.latitude = -0.674911
+    mower.location.device.longitude = 3.059877
     entry = _entry()
     entry.runtime_data.RTK = [_record(_RTK, rtk, reporting=False)]
+    entry.runtime_data.mowers = [_record(_MOWER, mower, reporting=True)]
 
     result = await async_get_config_entry_diagnostics(hass, entry)
 
-    assert result[_RTK]["lat"] == -0.674905
-    assert result[_RTK]["lon"] == 3.059871
-    assert result[_RTK]["device"]["iot_id"] == f"iot-{_RTK}"
+    assert (result[_RTK]["lat"], result[_RTK]["lon"]) == (REDACTED, REDACTED)
+    position = result[_MOWER]["location"]["device"]
+    assert (position["latitude"], position["longitude"]) == (REDACTED, REDACTED)
+    for secret in ("-0.6749", "3.0598"):
+        assert secret not in str(result), secret
+
+
+@pytest.mark.regression
+async def test_the_map_geometry_is_redacted(hass: HomeAssistant) -> None:
+    """The map's GeoJSON carries the garden outline in longitude/latitude and went out as-is."""
+    mower = MowingDevice(name=_MOWER)
+    garden = {"type": "Polygon", "coordinates": [[[174.712345, -36.812345]]]}
+    mower.map.generated_geojson = {
+        "type": "FeatureCollection",
+        "features": [{"type": "Feature", "geometry": garden, "properties": {}}],
+    }
+    entry = _entry()
+    entry.runtime_data.mowers = [_record(_MOWER, mower, reporting=True)]
+
+    result = await async_get_config_entry_diagnostics(hass, entry)
+
+    feature = result[_MOWER]["map"]["generated_geojson"]["features"][0]
+    assert feature["geometry"] == {"type": "Polygon", "coordinates": REDACTED}
+    for secret in ("174.712", "-36.812"):
+        assert secret not in str(result), secret
+
+
+@pytest.mark.regression
+async def test_the_cloud_account_identity_is_redacted(hass: HomeAssistant) -> None:
+    """identity_id and identity_alias name the owner's cloud account and went out as-is."""
+    entry = _entry()
+    entry.runtime_data.mowers[0].device.to_dict.return_value = {
+        "device_name": _MOWER,
+        "identity_id": "50b3ca9e5fd94f8a",
+        "identity_alias": "owner@example.com",
+    }
+
+    result = await async_get_config_entry_diagnostics(hass, entry)
+
+    account = result[_MOWER]["device"]
+    assert (account["identity_id"], account["identity_alias"]) == (REDACTED, REDACTED)
+    for secret in ("50b3ca9e5fd94f8a", "owner@example.com"):
+        assert secret not in str(result), secret
+
+
+async def test_what_makes_a_dump_readable_survives(hass: HomeAssistant) -> None:
+    """Redaction has to stop short of what ties a dump's devices and map areas together."""
+    mower = MowingDevice(name=_MOWER)
+    mower.map.generated_geojson = {
+        "type": "FeatureCollection",
+        "features": [{"type": "Feature", "geometry": {}, "properties": {"title": "area 1"}}],
+    }
+    entry = _entry()
+    entry.runtime_data.mowers = [_record(_MOWER, mower, reporting=True)]
+
+    result = await async_get_config_entry_diagnostics(hass, entry)
+
+    feature = result[_MOWER]["map"]["generated_geojson"]["features"][0]
+    assert feature["properties"] == {"title": "area 1"}
+    for name in (_MOWER, _RTK, _SPINO):
+        assert result[name]["device"]["iot_id"] == f"iot-{name}"
 
 
 # The identifying part of ``networkInfo`` from pymammotion's Yuka fixture, plus the
