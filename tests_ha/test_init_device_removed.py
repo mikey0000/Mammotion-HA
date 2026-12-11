@@ -16,6 +16,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+import custom_components.mammotion as integration
 from custom_components.mammotion import async_remove_config_entry_device
 from custom_components.mammotion.config import MammotionConfigStore, async_get_store
 from custom_components.mammotion.const import (
@@ -83,6 +84,42 @@ async def test_a_device_gone_from_the_account_is_removed_and_the_entry_reloaded(
         registry.async_get_device_by_identifier((DOMAIN, _KEPT), entry.entry_id)
         is not None
     )
+    reload.assert_called_once_with(entry.entry_id)
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.regression
+async def test_before_2026_8_a_device_gone_from_the_account_is_only_detached_from_the_entry(
+    hass: HomeAssistant,
+) -> None:
+    """The registry delete took a merged device away from every integration.
+
+    Before Home Assistant 2026.8 the mower's MAC connection merges it with the
+    device a router or network tracker registers for the same MAC; deleting it
+    removed theirs too.  This registry refuses the detach call, so it is spied.
+    """
+    client = make_removal_client()
+    entry = await _setup(hass, client)
+    store = async_get_store(hass, entry)
+    store.async_update_device_data(_GONE, {"name": _GONE})
+    registry = dr.async_get(hass)
+    gone = registry.async_get_device_by_identifier((DOMAIN, _GONE), entry.entry_id)
+
+    with (
+        patch.object(
+            hass.config_entries, "async_schedule_reload", autospec=True
+        ) as reload,
+        patch.object(integration, "MAJOR_VERSION", 2026),
+        patch.object(integration, "MINOR_VERSION", 7),
+        patch.object(dr.DeviceRegistry, "async_update_device", autospec=True) as update,
+    ):
+        await client.on_device_removed(_GONE, "VIfnsgIQCmHqn4IXXWkQ000000")
+
+    update.assert_called_once_with(
+        registry, gone.id, remove_config_entry_id=entry.entry_id
+    )
+    assert registry.async_get(gone.id) is not None
+    assert _GONE not in store.device_data
     reload.assert_called_once_with(entry.entry_id)
     await hass.config_entries.async_unload(entry.entry_id)
 
