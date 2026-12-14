@@ -28,6 +28,9 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.loader import async_get_integration
@@ -56,6 +59,8 @@ from .const import (
 )
 
 CONF_REMOVE_ACCOUNT = "remove_account"
+
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 # Everything a removed account must not leave behind; a stale blob is replayed on setup.
 _ACCOUNT_KEYS = (
@@ -487,7 +492,7 @@ class MammotionConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Optional(CONF_ACCOUNTNAME): cv.string,
-                vol.Optional(CONF_PASSWORD): cv.string,
+                vol.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
             }
         )
         return self.async_show_form(step_id="wifi", data_schema=schema, errors=errors)
@@ -567,7 +572,7 @@ class MammotionConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): cv.string}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             description_placeholders={"account": account},
             errors=errors,
         )
@@ -635,7 +640,7 @@ class MammotionConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_ACCOUNTNAME,
                 description={"suggested_value": entry.data.get(CONF_ACCOUNTNAME)},
             ): cv.string,
-            vol.Optional(CONF_PASSWORD): cv.string,
+            vol.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
         }
         # The frontend omits cleared fields, so removal needs a control of its own.
         if _has_cloud_account(entry):

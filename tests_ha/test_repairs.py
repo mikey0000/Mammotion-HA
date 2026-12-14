@@ -23,6 +23,7 @@ from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.selector import TextSelector, TextSelectorType
 from homeassistant.setup import async_setup_component
 from pymammotion.http.model.http import RateLimitedError
 from pymammotion.transport.base import (
@@ -180,6 +181,18 @@ async def test_a_refused_retry_asks_for_the_password(
 
     assert result["type"] is FlowResultType.FORM
     client.login_and_initiate_cloud.assert_not_awaited()
+
+
+@pytest.mark.regression
+async def test_the_password_step_declares_the_field_a_password(
+    hass: HomeAssistant, client: MagicMock, entry: MockConfigEntry
+) -> None:
+    """The password field was a plain string, so the frontend guessed masking from its name."""
+    result = await _password_step(hass, entry, client)
+
+    field = result["data_schema"].schema[CONF_PASSWORD]
+    assert isinstance(field, TextSelector)
+    assert field.config["type"] == TextSelectorType.PASSWORD
 
 
 async def test_signing_in_saves_the_fresh_session_and_reloads_from_it(

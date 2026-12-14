@@ -7,7 +7,7 @@ three steps, and stop its throwaway client however the step ends.
 """
 
 import logging
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -17,6 +17,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.selector import TextSelector, TextSelectorType
 from pymammotion.aliyun.exceptions import CloudSetupError, TooManyRequestsException
 from pymammotion.http.model.http import RateLimitedError
 from pymammotion.transport.base import LoginFailedError
@@ -409,3 +410,40 @@ async def test_reconfiguring_into_a_configured_account_merges_without_logging_in
     assert existing.data[CONF_AEP_DATA] == {"token": "live"}
     assert hass.config_entries.async_get_entry(entry.entry_id) is None
     client.login_and_initiate_cloud.assert_not_awaited()
+
+
+async def _wifi_form(hass: HomeAssistant) -> dict[str, Any]:
+    return await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+
+
+async def _reauth_form(hass: HomeAssistant) -> dict[str, Any]:
+    return await _cloud_entry(hass).start_reauth_flow(hass)
+
+
+async def _reconfigure_form(hass: HomeAssistant) -> dict[str, Any]:
+    return await _cloud_entry(hass).start_reconfigure_flow(hass)
+
+
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    "open_form",
+    [
+        pytest.param(_wifi_form, id="wifi"),
+        pytest.param(_reauth_form, id="reauth"),
+        pytest.param(_reconfigure_form, id="reconfigure"),
+    ],
+)
+async def test_every_account_form_declares_the_password_field_a_password(
+    hass: HomeAssistant,
+    open_form: Callable[[HomeAssistant], Awaitable[dict[str, Any]]],
+) -> None:
+    """The password field was a plain string, so the frontend guessed masking from its name."""
+    result = await open_form(hass)
+
+    field = {str(key): value for key, value in result["data_schema"].schema.items()}[
+        CONF_PASSWORD
+    ]
+    assert isinstance(field, TextSelector)
+    assert field.config["type"] == TextSelectorType.PASSWORD
