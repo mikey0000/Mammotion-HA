@@ -20,13 +20,7 @@ from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
 )
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import (
-    CONF_PASSWORD,
-    EVENT_HOMEASSISTANT_STOP,
-    MAJOR_VERSION,
-    MINOR_VERSION,
-    Platform,
-)
+from homeassistant.const import CONF_PASSWORD, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import aiohttp_client
@@ -774,13 +768,7 @@ def _wire_cloud_account(
                     (DOMAIN, device_name), entry.entry_id
                 )
             ) is not None:
-                # Before 2026.8 a device is shared with other integrations for the same MAC.
-                if (MAJOR_VERSION, MINOR_VERSION) < (2026, 8):
-                    device_registry.async_update_device(
-                        device.id, remove_config_entry_id=entry.entry_id
-                    )
-                else:
-                    device_registry.async_remove_device(device.id)
+                device_registry.async_remove_device(device.id)
             await store.async_remove_device(device_name)
 
         if entry.state is ConfigEntryState.LOADED:
