@@ -18,6 +18,8 @@ from pymammotion.data.model.device import (
     PoolCleanerDevice,
     RTKBaseStationDevice,
 )
+from pymammotion.data.model.hash_list import Plan
+from pymammotion.data.model.pool_state import PoolPlan
 from pymammotion.data.mqtt.properties import ThingPropertiesMessage
 
 from custom_components.mammotion.diagnostics import (
@@ -122,8 +124,18 @@ async def test_the_sim_and_modem_identifiers_are_redacted(hass: HomeAssistant) -
     """A 4G mower's IMEI, IMSI and ICCID identify the modem and the SIM, not the fault."""
     mower = MowingDevice(name=_MOWER)
     mnet = mower.report_data.dev.mnet_info
-    mnet.model, mnet.imei, mnet.imsi, mnet.iccid = "EC200A", "863819075685874", "232010867745532", "89430103525300305328"
-    mnet.sim, mnet.link_type, mnet.rssi, mnet.operator = "SIM_OK", "MNET_LINK_4G", -67, "24008"
+    mnet.model, mnet.imei, mnet.imsi, mnet.iccid = (
+        "EC200A",
+        "863819075685874",
+        "232010867745532",
+        "89430103525300305328",
+    )
+    mnet.sim, mnet.link_type, mnet.rssi, mnet.operator = (
+        "SIM_OK",
+        "MNET_LINK_4G",
+        -67,
+        "24008",
+    )
     entry = _entry()
     entry.runtime_data.mowers = [_record(_MOWER, mower, reporting=True)]
 
@@ -132,9 +144,13 @@ async def test_the_sim_and_modem_identifiers_are_redacted(hass: HomeAssistant) -
     dumped = result[_MOWER]["report_data"]["dev"]["mnet_info"]
     for key in ("imei", "imsi", "iccid"):
         assert dumped[key] == REDACTED, key
-    assert (dumped["model"], dumped["sim"], dumped["link_type"], dumped["rssi"], dumped["operator"]) == (
-        "EC200A", "SIM_OK", "MNET_LINK_4G", -67, "24008"
-    )
+    assert (
+        dumped["model"],
+        dumped["sim"],
+        dumped["link_type"],
+        dumped["rssi"],
+        dumped["operator"],
+    ) == ("EC200A", "SIM_OK", "MNET_LINK_4G", -67, "24008")
     for secret in ("863819075685874", "232010867745532", "89430103525300305328"):
         assert secret not in str(result)
 
@@ -186,19 +202,50 @@ async def test_the_map_geometry_is_redacted(hass: HomeAssistant) -> None:
 
 @pytest.mark.regression
 async def test_the_cloud_account_identity_is_redacted(hass: HomeAssistant) -> None:
-    """identity_id and identity_alias name the owner's cloud account and went out as-is."""
+    """The account identities, a shared device's sharer and receiver included, went out as-is."""
     entry = _entry()
-    entry.runtime_data.mowers[0].device.to_dict.return_value = {
-        "device_name": _MOWER,
+    identities = {
         "identity_id": "50b3ca9e5fd94f8a",
         "identity_alias": "owner@example.com",
+        "initiator_identity_id": "7c21de0a9b3f4e15",
+        "initiator_alias": "sharer@example.com",
+        "receiver_identity_id": "e94f02b7c6a84d39",
+        "receiver_alias": "receiver@example.com",
+    }
+    entry.runtime_data.mowers[0].device.to_dict.return_value = {
+        "device_name": _MOWER,
+        **identities,
     }
 
     result = await async_get_config_entry_diagnostics(hass, entry)
 
     account = result[_MOWER]["device"]
-    assert (account["identity_id"], account["identity_alias"]) == (REDACTED, REDACTED)
-    for secret in ("50b3ca9e5fd94f8a", "owner@example.com"):
+    assert {key: account[key] for key in identities} == dict.fromkeys(
+        identities, REDACTED
+    )
+    for secret in identities.values():
+        assert secret not in str(result), secret
+
+
+@pytest.mark.regression
+async def test_the_account_user_id_in_stored_schedules_is_redacted(
+    hass: HomeAssistant,
+) -> None:
+    """A mower's Plan (user_id) and a Spino's PoolPlan (userid) carry the account and went out as-is."""
+    mower = MowingDevice(name=_MOWER)
+    mower.map.plan["1"] = Plan(plan_id="1", user_id="a1b2c3d4e5f60718")
+    spino = PoolCleanerDevice(name=_SPINO)
+    spino.plans[1] = PoolPlan(userid="0918f7e6d5c4b3a2")
+    entry = _entry()
+    entry.runtime_data.mowers = [_record(_MOWER, mower, reporting=True)]
+    entry.runtime_data.spino = [_record(_SPINO, spino, reporting=False)]
+
+    result = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert result[_MOWER]["map"]["plan"]["1"]["user_id"] == REDACTED
+    assert result[_SPINO]["plans"][1]["userid"] == REDACTED
+    assert result[_MOWER]["map"]["plan"]["1"]["plan_id"] == "1"
+    for secret in ("a1b2c3d4e5f60718", "0918f7e6d5c4b3a2"):
         assert secret not in str(result), secret
 
 
@@ -207,7 +254,9 @@ async def test_what_makes_a_dump_readable_survives(hass: HomeAssistant) -> None:
     mower = MowingDevice(name=_MOWER)
     mower.map.generated_geojson = {
         "type": "FeatureCollection",
-        "features": [{"type": "Feature", "geometry": {}, "properties": {"title": "area 1"}}],
+        "features": [
+            {"type": "Feature", "geometry": {}, "properties": {"title": "area 1"}}
+        ],
     }
     entry = _entry()
     entry.runtime_data.mowers = [_record(_MOWER, mower, reporting=True)]
@@ -239,7 +288,16 @@ _NETWORK_INFO = {
 def _properties(items: dict) -> ThingPropertiesMessage:
     """Build a ``thing.properties`` envelope as pymammotion stores it on the device."""
     params = dict.fromkeys(
-        ("_tenant_id", "group_id", "batch_id", "_trace_id", "request_id", "_category_key", "namespace", "tenant_id"),
+        (
+            "_tenant_id",
+            "group_id",
+            "batch_id",
+            "_trace_id",
+            "request_id",
+            "_category_key",
+            "namespace",
+            "tenant_id",
+        ),
         "",
     )
     params |= {
@@ -273,18 +331,33 @@ def _entry_with_properties(items: dict) -> MagicMock:
 
 
 @pytest.mark.regression
-async def test_network_info_inside_the_properties_envelope_is_redacted(hass: HomeAssistant) -> None:
+async def test_network_info_inside_the_properties_envelope_is_redacted(
+    hass: HomeAssistant,
+) -> None:
     """``networkInfo.value`` is a JSON string, so the redactor never saw the keys in it (#921).
 
     The raw ``thing.properties`` envelope went into the dump as-is, carrying the
     household's SSID, IP and MACs (and a 4G unit's SIM identifiers) in plain text.
     """
-    entry = _entry_with_properties({"networkInfo": {"time": 1, "value": json.dumps(_NETWORK_INFO)}})
+    entry = _entry_with_properties(
+        {"networkInfo": {"time": 1, "value": json.dumps(_NETWORK_INFO)}}
+    )
 
     result = await async_get_config_entry_diagnostics(hass, entry)
 
-    network = result[_MOWER]["mqtt_properties"]["params"]["items"]["networkInfo"]["value"]
-    for key in ("ssid", "ip", "wifi_sta_mac", "bt_mac", "imei", "imsi", "iccid", "mnet_ip"):
+    network = result[_MOWER]["mqtt_properties"]["params"]["items"]["networkInfo"][
+        "value"
+    ]
+    for key in (
+        "ssid",
+        "ip",
+        "wifi_sta_mac",
+        "bt_mac",
+        "imei",
+        "imsi",
+        "iccid",
+        "mnet_ip",
+    ):
         assert network[key] == REDACTED, key
         assert str(_NETWORK_INFO[key]) not in str(result), key
     # What the blob is read for (signal, which link is in use) survives.
@@ -299,28 +372,50 @@ async def test_network_info_inside_the_properties_envelope_is_redacted(hass: Hom
         pytest.param("", id="empty"),
     ],
 )
-async def test_a_string_that_is_not_a_json_structure_is_left_as_is(hass: HomeAssistant, value: str) -> None:
+async def test_a_string_that_is_not_a_json_structure_is_left_as_is(
+    hass: HomeAssistant, value: str
+) -> None:
     """Only a JSON object or list is unpacked; a scalar string stays the string it was."""
     entry = _entry_with_properties({"rtkVersion": {"time": 1, "value": value}})
 
     result = await async_get_config_entry_diagnostics(hass, entry)
 
-    assert result[_MOWER]["mqtt_properties"]["params"]["items"]["rtkVersion"]["value"] == value
+    assert (
+        result[_MOWER]["mqtt_properties"]["params"]["items"]["rtkVersion"]["value"]
+        == value
+    )
 
 
 @pytest.mark.parametrize(
     "value",
     [
-        pytest.param(json.dumps([json.dumps(_NETWORK_INFO)]), id="json-strings-in-a-json-list"),
-        pytest.param(json.dumps({"info": json.dumps(_NETWORK_INFO)}), id="json-inside-json"),
+        pytest.param(
+            json.dumps([json.dumps(_NETWORK_INFO)]), id="json-strings-in-a-json-list"
+        ),
+        pytest.param(
+            json.dumps({"info": json.dumps(_NETWORK_INFO)}), id="json-inside-json"
+        ),
     ],
 )
-async def test_identifiers_in_any_json_structure_string_are_redacted(hass: HomeAssistant, value: str) -> None:
+async def test_identifiers_in_any_json_structure_string_are_redacted(
+    hass: HomeAssistant, value: str
+) -> None:
     """A list, or a JSON string nested in one, must not carry an identifier past the redactor."""
     entry = _entry_with_properties({"deviceOtherInfo": {"time": 1, "value": value}})
 
     result = await async_get_config_entry_diagnostics(hass, entry)
 
-    for key in ("ssid", "ip", "wifi_sta_mac", "bt_mac", "imei", "imsi", "iccid", "mnet_ip"):
+    for key in (
+        "ssid",
+        "ip",
+        "wifi_sta_mac",
+        "bt_mac",
+        "imei",
+        "imsi",
+        "iccid",
+        "mnet_ip",
+    ):
         assert str(_NETWORK_INFO[key]) not in str(result), key
-    assert REDACTED in str(result[_MOWER]["mqtt_properties"]["params"]["items"]["deviceOtherInfo"])
+    assert REDACTED in str(
+        result[_MOWER]["mqtt_properties"]["params"]["items"]["deviceOtherInfo"]
+    )

@@ -7,12 +7,11 @@ from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
 from pymammotion.http.model.http import RateLimitedError
 from pymammotion.transport.base import TransportType, is_transient_network_error
 
-from .config_flow import async_sign_in_again, signed_in_data
+from .config_flow import PASSWORD_SELECTOR, async_sign_in_again, signed_in_data
 from .const import CONF_ACCOUNTNAME, DOMAIN, LOGGER
 
 
@@ -79,7 +78,7 @@ class CloudTransportRepairFlow(RepairsFlow):
                 return self.async_create_entry(data={})
         return self.async_show_form(
             step_id="password",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): cv.string}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             errors=errors,
             description_placeholders=self._placeholders,
         )

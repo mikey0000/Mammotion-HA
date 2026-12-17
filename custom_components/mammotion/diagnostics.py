@@ -29,6 +29,8 @@ TO_REDACT: list[str] = [
     "identity_id",
     "imei",
     "imsi",
+    "initiator_alias",
+    "initiator_identity_id",
     "ip",
     "ip_address",
     "lat",
@@ -37,10 +39,14 @@ TO_REDACT: list[str] = [
     "longitude",
     "mask",
     "mnet_ip",
+    "receiver_alias",
+    "receiver_identity_id",
     "ssid",
+    "user_id",
+    "userid",
     "wifi_mac",
-    "wifi_sta_mac",
     "wifi_ssid",
+    "wifi_sta_mac",
 ]
 
 
