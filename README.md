@@ -62,7 +62,7 @@ This integration is not available in the default HACS store. You will need to ad
 5. Click "Add".
 6. You can now search for "Mammotion" within HACS and install it.
 7. After installation, restart Home Assistant.
-8. Go to **Settings > Devices & Services** and click **+ Add Integration** to configure Mammotion.
+8. Go to **Settings > Devices & Services** and click **+ Add Integration** to configure Mammotion (Unofficial).
 
 ## Usage 🎮
 
