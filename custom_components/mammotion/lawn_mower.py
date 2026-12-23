@@ -333,24 +333,38 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
             return None
 
         LOGGER.debug("activity mode %s", mode)
-        if mode in (WorkMode.MODE_PAUSE, WorkMode.MODE_CHARGING_PAUSE):
-            return LawnMowerActivity.PAUSED
-        if mode == WorkMode.MODE_WORKING:
-            return LawnMowerActivity.MOWING
-        if mode == WorkMode.MODE_RETURNING:
-            return LawnMowerActivity.RETURNING
-        if mode == WorkMode.MODE_LOCK:
-            return LawnMowerActivity.ERROR
-        if mode == WorkMode.MODE_READY and charge_state == 0:
-            # Older Home Assistant has no idle activity; paused is the closest it has.
-            return (
-                LawnMowerActivity.IDLE
-                if HAS_STOP_AND_IDLE
-                else LawnMowerActivity.PAUSED
-            )
-        if mode == WorkMode.MODE_READY and charge_state != 0:
+        match mode:
+            case WorkMode.MODE_PAUSE | WorkMode.MODE_CHARGING_PAUSE:
+                return LawnMowerActivity.PAUSED
+            case WorkMode.MODE_WORKING | WorkMode.MODE_MANUAL_MOWING:
+                return LawnMowerActivity.MOWING
+            case WorkMode.MODE_RETURNING:
+                return LawnMowerActivity.RETURNING
+            case (
+                WorkMode.MODE_LOCK
+                | WorkMode.MODE_SYSTEM_ERROR
+                | WorkMode.MODE_LOCATION_ERROR
+                | WorkMode.MODE_OTA_UPGRADE_FAIL
+            ):
+                return LawnMowerActivity.ERROR
+            case WorkMode.MODE_CHARGING:
+                return LawnMowerActivity.DOCKED
+            # None of these says what the mower is doing, whatever the charge state beside it.
+            case (
+                WorkMode.MODE_NOT_ACTIVE
+                | WorkMode.MODE_ONLINE
+                | WorkMode.MODE_OFFLINE
+                | WorkMode.MODE_POWER_OFF
+                | WorkMode.MODE_DISABLE
+                | WorkMode.MODE_UNCONNECTED
+            ):
+                return None
+        if WorkMode(mode) == WorkMode.UNKNOWN:
+            return None
+        if charge_state != 0:
             return LawnMowerActivity.DOCKED
-        return None
+        # Older Home Assistant has no idle activity; paused is the closest it has.
+        return LawnMowerActivity.IDLE if HAS_STOP_AND_IDLE else LawnMowerActivity.PAUSED
 
     def _drop_retired_job_field(
         self, service_name: str, kwargs: dict[str, Any]

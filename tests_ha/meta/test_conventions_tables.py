@@ -53,7 +53,7 @@ UNREDACTED_FIELDS: frozenset[str] = frozenset()
 WORKMODE_LITERALS: dict[str, int] = {
     "custom_components/mammotion/button.py": 1,
     "custom_components/mammotion/coordinator.py": 2,
-    "custom_components/mammotion/lawn_mower.py": 8,
+    "custom_components/mammotion/lawn_mower.py": 7,
 }
 
 #: Module-level WorkMode tables the library has no counterpart for, and why.
