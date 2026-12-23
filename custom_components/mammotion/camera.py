@@ -132,13 +132,20 @@ async def async_setup_entry(
     entities: list[MammotionWebRTCCamera] = []
     ice_servers = []
 
-    (
-        stream_data,
-        agora_response,
-    ) = await mowers[0].reporting_coordinator.async_check_stream_expiry()
+    # The cloud refuses a token for a mower it reports offline; opening the live
+    # view fetches one, and its ICE servers, once the mower is back.
+    online_mower = next(
+        (mower for mower in mowers if mower.reporting_coordinator.mqtt_device_online),
+        None,
+    )
+    if online_mower is not None:
+        (
+            _,
+            agora_response,
+        ) = await online_mower.reporting_coordinator.async_check_stream_expiry()
 
-    if agora_response is not None:
-        ice_servers = to_rtc_ice_servers(agora_response)
+        if agora_response is not None:
+            ice_servers = to_rtc_ice_servers(agora_response)
 
     for mower in mowers:
         _LOGGER.debug("Config camera for %s", mower.device.device_name)
