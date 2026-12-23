@@ -88,6 +88,11 @@
         "name": "Hintere Kamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Realansicht"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Letzte Fehlermeldung"

@@ -88,6 +88,11 @@
         "name": "Bagkamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Virkelig visning"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Seneste fejl"

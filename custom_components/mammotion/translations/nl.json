@@ -88,6 +88,11 @@
         "name": "Achtercamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Werkelijke weergave"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Laatste fout"

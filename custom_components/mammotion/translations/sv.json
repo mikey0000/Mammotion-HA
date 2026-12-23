@@ -88,6 +88,11 @@
         "name": "Bakre kamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Verklig vy"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Senaste fel"
