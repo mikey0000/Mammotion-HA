@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Chmura Mammotion niedostępna",
-      "description": "Home Assistant nie mógł zalogować się do chmury Mammotion dla konta {account} ({error}). Urządzenia połączone przez Bluetooth nadal działają. Logowanie jest ponawiane co 15 minut, maksymalnie 5 razy, przy użyciu zapisanej sesji."
+      "description": "Home Assistant nie mógł zalogować się do chmury Mammotion dla konta {account} ({error}). Urządzenia połączone przez Bluetooth nadal działają. Logowanie jest ponawiane automatycznie przy użyciu zapisanej sesji, po każdym niepowodzeniu z dłuższą przerwą."
     },
     "cloud_login_failed": {
       "title": "Chmura Mammotion nie jest połączona",
-      "description": "Home Assistant nie mógł zalogować się do chmury Mammotion dla konta {account} ({error}) i przestał ponawiać próby. Urządzenia połączone przez Bluetooth nadal działają. Załaduj ponownie integrację Mammotion, gdy usługa Mammotion będzie znów dostępna."
+      "description": "Home Assistant nie mógł zalogować się do chmury Mammotion dla konta {account} ({error}) mimo kilku prób. Urządzenia połączone przez Bluetooth nadal działają. Zaloguj się ponownie w integracji Mammotion."
     },
     "cloud_login_rate_limited": {
       "title": "Logowanie do chmury Mammotion ograniczone",
-      "description": "Chmura Mammotion ogranicza żądania logowania dla {account}, więc Home Assistant nie mógł się połączyć i nie będzie ponawiać prób. Urządzenia połączone przez Bluetooth nadal działają. Odczekaj około godziny, a następnie ponownie załaduj integrację Mammotion."
+      "description": "Chmura Mammotion ogranicza żądania logowania dla {account}, więc Home Assistant nie mógł się połączyć. Urządzenia połączone przez Bluetooth nadal działają. Logowanie zostanie później ponowione automatycznie; nie musisz nic robić."
     },
     "cloud_transport_unavailable": {
       "title": "Połączenie z chmurą Mammotion wymaga ponownej konfiguracji",

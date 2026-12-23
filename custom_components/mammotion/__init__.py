@@ -32,6 +32,7 @@ from homeassistant.helpers.device_registry import (
 )
 from homeassistant.helpers.event import async_call_later
 from homeassistant.loader import async_get_integration
+from pymammotion.aliyun.exceptions import TooManyRequestsException
 from pymammotion.aliyun.model.dev_by_account_response import Device
 from pymammotion.client import MammotionClient
 from pymammotion.data.model.device import MowingDevice, PoolCleanerDevice
@@ -39,6 +40,7 @@ from pymammotion.http.model.http import RateLimitedError
 from pymammotion.transport.base import (
     LoginFailedError,
     TransportError,
+    TransportRateLimitedError,
     TransportType,
     is_transient_network_error,
 )
@@ -127,8 +129,15 @@ def _clear_cached_credentials(hass: HomeAssistant, entry: MammotionConfigEntry) 
     )
 
 
+# The first wait after a failed login; every further failure doubles it.
 CLOUD_LOGIN_RETRY_INTERVAL = timedelta(minutes=15)
-CLOUD_LOGIN_MAX_RETRIES = 5
+# The first wait after the cloud refused, long enough for a rate limit to pass.
+CLOUD_LOGIN_REFUSED_RETRY_INTERVAL = timedelta(hours=1)
+CLOUD_LOGIN_MAX_RETRY_INTERVAL = timedelta(hours=12)
+# Enough to pass the longest wait; an unbounded power overflows in a long outage.
+_MAX_DOUBLINGS = 6
+# Refusals in a row after which only a new sign-in is likely to help.
+CLOUD_LOGIN_MAX_REFUSALS = 4
 
 
 class _LoginFailure(Enum):
@@ -138,14 +147,16 @@ class _LoginFailure(Enum):
     """The account's login is dead: reauthenticate, never retry."""
     TRANSIENT = auto()
     """The cloud was unreachable: retry from the cache."""
+    RATE_LIMITED = auto()
+    """The cloud asked for fewer requests: retry later, never ask to sign in."""
     FAILED = auto()
-    """A refusal, a rate limit or a fault: show it, never retry."""
+    """A refusal or a fault: retry a few times, then ask to sign in."""
 
 
 def _classify_login_failure(
     err: Exception, mammotion: MammotionClient
 ) -> _LoginFailure:
-    """Classify *err*; only a network fault is retried.
+    """Classify *err*.
 
     A transport-scoped give-up raises the same ``ReLoginRequiredError`` while the
     login stays valid, so ``reauth_required``, not the type, decides a rejection.
@@ -154,6 +165,10 @@ def _classify_login_failure(
         return _LoginFailure.REJECTED
     if is_transient_network_error(err):
         return _LoginFailure.TRANSIENT
+    if isinstance(
+        err, (RateLimitedError, TransportRateLimitedError, TooManyRequestsException)
+    ):
+        return _LoginFailure.RATE_LIMITED
     return _LoginFailure.FAILED
 
 
@@ -161,9 +176,9 @@ class _CloudLogin:
     """The entry's cloud login: a restore of the saved session, never a password grant.
 
     Without BLE mowers a network fault raises ``ConfigEntryNotReady`` and Home
-    Assistant's retries restore the cache again.  With them the entry loads
-    BLE-only and retries the restore itself; a success reloads the entry, since
-    only setup builds the cloud devices.
+    Assistant's retries restore the cache again.  Any other failure loads the entry
+    without the cloud and retries the restore here, at growing intervals; a success
+    reloads the entry, since only setup builds the cloud devices.
     """
 
     def __init__(
@@ -180,7 +195,8 @@ class _CloudLogin:
         self._mammotion = mammotion
         self._account = account
         self._password = password
-        self._failed_retries = 0
+        self._failures = 0
+        self._refusals = 0
         self._cancel_retry: CALLBACK_TYPE | None = None
         self._restored_cache: dict[str, Any] = {}
 
@@ -287,37 +303,47 @@ class _CloudLogin:
             )
             self.async_rejected()
             return
-        retrying = (
-            outcome is _LoginFailure.TRANSIENT
-            and self._failed_retries < CLOUD_LOGIN_MAX_RETRIES
-        )
-        if outcome is _LoginFailure.FAILED:
+        refused = outcome is _LoginFailure.FAILED
+        self._refusals = self._refusals + 1 if refused else 0
+        if self._refusals >= CLOUD_LOGIN_MAX_REFUSALS:
             LOGGER.error(
-                "Mammotion cloud login for %s failed", self._account, exc_info=err
-            )
-        else:
-            LOGGER.warning(
-                "Mammotion cloud is unavailable for %s (%s); %s",
+                "Mammotion cloud login for %s keeps failing; sign in again",
                 self._account,
-                err,
-                f"retrying in {CLOUD_LOGIN_RETRY_INTERVAL}"
-                if retrying
-                else "not retrying until the integration is reloaded",
+                exc_info=err,
             )
-        self._async_show_issue(err, retrying=retrying)
-        if retrying:
-            self._cancel_retry = async_call_later(
-                self._hass, CLOUD_LOGIN_RETRY_INTERVAL, self._async_retry_due
+            self._async_show_issue(err, "cloud_login_failed", ir.IssueSeverity.ERROR)
+            self._entry.async_start_reauth(self._hass)
+            return
+        delay = min(
+            (
+                CLOUD_LOGIN_RETRY_INTERVAL
+                if outcome is _LoginFailure.TRANSIENT
+                else CLOUD_LOGIN_REFUSED_RETRY_INTERVAL
             )
+            * 2 ** min(self._failures, _MAX_DOUBLINGS),
+            CLOUD_LOGIN_MAX_RETRY_INTERVAL,
+        )
+        self._failures += 1
+        LOGGER.warning(
+            "Mammotion cloud login for %s failed (%s); retrying in %s",
+            self._account,
+            err,
+            delay,
+            exc_info=err if refused else None,
+        )
+        self._async_show_issue(
+            err,
+            "cloud_login_rate_limited"
+            if outcome is _LoginFailure.RATE_LIMITED
+            else "cloud_login_retrying",
+            ir.IssueSeverity.WARNING,
+        )
+        self._cancel_retry = async_call_later(self._hass, delay, self._async_retry_due)
 
     @callback
-    def _async_show_issue(self, err: Exception, *, retrying: bool) -> None:
-        if retrying:
-            key, severity = "cloud_login_retrying", ir.IssueSeverity.WARNING
-        elif isinstance(err, RateLimitedError):
-            key, severity = "cloud_login_rate_limited", ir.IssueSeverity.ERROR
-        else:
-            key, severity = "cloud_login_failed", ir.IssueSeverity.ERROR
+    def _async_show_issue(
+        self, err: Exception, key: str, severity: ir.IssueSeverity
+    ) -> None:
         ir.async_create_issue(
             self._hass,
             DOMAIN,
@@ -348,7 +374,6 @@ class _CloudLogin:
         try:
             await self._async_restore(cached)
         except Exception as err:  # noqa: BLE001 — every failure is classified below
-            self._failed_retries += 1
             self._async_failed(err, _classify_login_failure(err, self._mammotion))
             return
         LOGGER.info(

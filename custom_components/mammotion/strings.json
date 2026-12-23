@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Mammotion cloud unavailable",
-      "description": "Home Assistant could not sign in to the Mammotion cloud for {account} ({error}). Devices connected over Bluetooth keep working. The sign-in is retried every 15 minutes, up to 5 times, using the saved session."
+      "description": "Home Assistant could not sign in to the Mammotion cloud for {account} ({error}). Devices connected over Bluetooth keep working. The sign-in is retried automatically using the saved session, with a longer wait after each failure."
     },
     "cloud_login_failed": {
       "title": "Mammotion cloud not connected",
-      "description": "Home Assistant could not sign in to the Mammotion cloud for {account} ({error}) and has stopped retrying. Devices connected over Bluetooth keep working. Reload the Mammotion integration once the Mammotion service is reachable again."
+      "description": "Home Assistant could not sign in to the Mammotion cloud for {account} ({error}) even after several attempts. Devices connected over Bluetooth keep working. Sign in to the Mammotion integration again."
     },
     "cloud_login_rate_limited": {
       "title": "Mammotion cloud sign-in rate limited",
-      "description": "The Mammotion cloud is limiting sign-in requests for {account}, so Home Assistant could not connect and will not retry. Devices connected over Bluetooth keep working. Wait about an hour, then reload the Mammotion integration."
+      "description": "The Mammotion cloud is limiting sign-in requests for {account}, so Home Assistant could not connect. Devices connected over Bluetooth keep working. The sign-in is retried automatically later; you do not need to do anything."
     },
     "cloud_transport_unavailable": {
       "title": "Mammotion cloud connection needs reconfiguring",

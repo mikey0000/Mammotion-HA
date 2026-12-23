@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Cloud Mammotion non disponibile",
-      "description": "Home Assistant non è riuscito ad accedere al cloud Mammotion per {account} ({error}). I dispositivi collegati tramite Bluetooth continuano a funzionare. L'accesso viene ritentato ogni 15 minuti, fino a 5 volte, usando la sessione salvata."
+      "description": "Home Assistant non è riuscito ad accedere al cloud Mammotion per {account} ({error}). I dispositivi collegati tramite Bluetooth continuano a funzionare. L'accesso viene ritentato automaticamente usando la sessione salvata, con un'attesa più lunga dopo ogni errore."
     },
     "cloud_login_failed": {
       "title": "Cloud Mammotion non connesso",
-      "description": "Home Assistant non è riuscito ad accedere al cloud Mammotion per {account} ({error}) e ha smesso di riprovare. I dispositivi collegati tramite Bluetooth continuano a funzionare. Ricarica l'integrazione Mammotion quando il servizio Mammotion sarà di nuovo raggiungibile."
+      "description": "Home Assistant non è riuscito ad accedere al cloud Mammotion per {account} ({error}) nemmeno dopo diversi tentativi. I dispositivi collegati tramite Bluetooth continuano a funzionare. Accedi di nuovo all'integrazione Mammotion."
     },
     "cloud_login_rate_limited": {
       "title": "Accesso al cloud Mammotion limitato",
-      "description": "Il cloud Mammotion sta limitando le richieste di accesso per {account}, quindi Home Assistant non è riuscito a connettersi e non riproverà. I dispositivi connessi via Bluetooth continuano a funzionare. Attendi circa un'ora, poi ricarica l'integrazione Mammotion."
+      "description": "Il cloud Mammotion sta limitando le richieste di accesso per {account}, quindi Home Assistant non è riuscito a connettersi. I dispositivi connessi via Bluetooth continuano a funzionare. L'accesso verrà ritentato automaticamente più tardi; non devi fare nulla."
     },
     "cloud_transport_unavailable": {
       "title": "La connessione al cloud Mammotion deve essere riconfigurata",

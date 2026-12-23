@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Cloud Mammotion není dostupný",
-      "description": "Home Assistant se nemohl přihlásit ke cloudu Mammotion pro účet {account} ({error}). Zařízení připojená přes Bluetooth fungují dál. Přihlášení se opakuje každých 15 minut, nejvýše 5krát, pomocí uložené relace."
+      "description": "Home Assistant se nemohl přihlásit ke cloudu Mammotion pro účet {account} ({error}). Zařízení připojená přes Bluetooth fungují dál. Přihlášení se automaticky opakuje pomocí uložené relace, po každém neúspěchu s delší prodlevou."
     },
     "cloud_login_failed": {
       "title": "Cloud Mammotion není připojen",
-      "description": "Home Assistant se nemohl přihlásit ke cloudu Mammotion pro účet {account} ({error}) a přestal to zkoušet. Zařízení připojená přes Bluetooth fungují dál. Jakmile bude služba Mammotion opět dostupná, znovu načtěte integraci Mammotion."
+      "description": "Home Assistant se nemohl přihlásit ke cloudu Mammotion pro účet {account} ({error}) ani po několika pokusech. Zařízení připojená přes Bluetooth fungují dál. Přihlaste se k integraci Mammotion znovu."
     },
     "cloud_login_rate_limited": {
       "title": "Přihlášení do cloudu Mammotion je omezeno",
-      "description": "Cloud Mammotion omezuje požadavky na přihlášení pro {account}, takže se Home Assistant nemohl připojit a nebude to zkoušet znovu. Zařízení připojená přes Bluetooth fungují dál. Počkejte přibližně hodinu a poté integraci Mammotion znovu načtěte."
+      "description": "Cloud Mammotion omezuje požadavky na přihlášení pro {account}, takže se Home Assistant nemohl připojit. Zařízení připojená přes Bluetooth fungují dál. Přihlášení se automaticky zopakuje později; není třeba nic dělat."
     },
     "cloud_transport_unavailable": {
       "title": "Připojení ke cloudu Mammotion je třeba znovu nastavit",

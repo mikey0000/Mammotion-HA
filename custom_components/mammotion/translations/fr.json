@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Cloud Mammotion indisponible",
-      "description": "Home Assistant n'a pas pu se connecter au cloud Mammotion pour {account} ({error}). Les appareils connectés en Bluetooth continuent de fonctionner. La connexion est retentée toutes les 15 minutes, jusqu'à 5 fois, avec la session enregistrée."
+      "description": "Home Assistant n'a pas pu se connecter au cloud Mammotion pour {account} ({error}). Les appareils connectés en Bluetooth continuent de fonctionner. La connexion est retentée automatiquement avec la session enregistrée, avec une attente plus longue après chaque échec."
     },
     "cloud_login_failed": {
       "title": "Cloud Mammotion non connecté",
-      "description": "Home Assistant n'a pas pu se connecter au cloud Mammotion pour {account} ({error}) et a cessé de réessayer. Les appareils connectés en Bluetooth continuent de fonctionner. Rechargez l'intégration Mammotion une fois le service Mammotion de nouveau accessible."
+      "description": "Home Assistant n'a pas pu se connecter au cloud Mammotion pour {account} ({error}) même après plusieurs tentatives. Les appareils connectés en Bluetooth continuent de fonctionner. Reconnectez-vous à l'intégration Mammotion."
     },
     "cloud_login_rate_limited": {
       "title": "Connexion au cloud Mammotion limitée",
-      "description": "Le cloud Mammotion limite les demandes de connexion pour {account} : Home Assistant n'a pas pu se connecter et ne réessaiera pas. Les appareils connectés en Bluetooth continuent de fonctionner. Patientez environ une heure, puis rechargez l'intégration Mammotion."
+      "description": "Le cloud Mammotion limite les demandes de connexion pour {account} : Home Assistant n'a pas pu se connecter. Les appareils connectés en Bluetooth continuent de fonctionner. La connexion sera retentée automatiquement plus tard ; vous n'avez rien à faire."
     },
     "cloud_transport_unavailable": {
       "title": "La connexion au cloud Mammotion doit être reconfigurée",

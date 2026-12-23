@@ -141,16 +141,16 @@ async def test_a_dead_login_without_ble_raises_auth_failed(
         await _attempt(hass, entry, client, logins, ble_fallback=False)
 
 
-async def test_a_cloud_setup_refusal_continues_ble_only_and_is_not_retried(
+async def test_a_cloud_setup_refusal_continues_ble_only_and_keeps_the_session(
     hass: HomeAssistant, logins: list[_CloudLogin]
 ) -> None:
-    """A deterministic refusal does not succeed by waiting."""
+    """The retries that follow need the saved session."""
     entry = make_cloud_entry(hass)
     client = make_cloud_client(CloudSetupError("openId isEmpty,result_code=100002"))
 
     assert await _attempt(hass, entry, client, logins) is False
 
-    assert _issue_key(hass, entry) == "cloud_login_failed"
+    assert _issue_key(hass, entry) == "cloud_login_retrying"
     assert entry.data[CONF_AEP_DATA] == CACHED_SESSION
 
 
@@ -190,7 +190,7 @@ async def test_a_transport_scoped_auth_error_with_ble_keeps_the_cache_and_skips_
 
 
 @pytest.mark.regression
-async def test_an_auth_rate_limit_with_ble_shows_the_rate_limit_issue_and_is_not_retried(
+async def test_an_auth_rate_limit_with_ble_is_not_retried_within_the_hour(
     hass: HomeAssistant, logins: list[_CloudLogin]
 ) -> None:
     """An oauth2/token 429 was retried every 15 minutes, then shown as a generic outage."""
@@ -209,10 +209,10 @@ async def test_an_auth_rate_limit_with_ble_shows_the_rate_limit_issue_and_is_not
     assert entry.data[CONF_AEP_DATA] == CACHED_SESSION
 
 
-async def test_an_unexpected_fault_with_ble_is_shown_and_never_retried(
+async def test_an_unexpected_fault_with_ble_is_not_retried_like_an_outage(
     hass: HomeAssistant, logins: list[_CloudLogin]
 ) -> None:
-    """Only a network failure is worth retrying; a fault is left to a reload."""
+    """A fault rarely passes within minutes, so its first retry waits an hour."""
     entry = make_cloud_entry(hass)
     client = make_cloud_client(ValueError("malformed login payload"))
 
@@ -222,5 +222,5 @@ async def test_an_unexpected_fault_with_ble_is_shown_and_never_retried(
     )
     await hass.async_block_till_done(wait_background_tasks=True)
 
-    assert _issue_key(hass, entry) == "cloud_login_failed"
+    assert _issue_key(hass, entry) == "cloud_login_retrying"
     client.restore_credentials.assert_awaited_once()
