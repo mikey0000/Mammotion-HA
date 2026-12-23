@@ -382,6 +382,31 @@ async def test_removing_the_account_strips_every_cloud_key(
     assert entry.title == _MOWER
 
 
+async def test_removing_the_account_keeps_the_unique_id_when_the_mac_is_taken(
+    hass: HomeAssistant,
+) -> None:
+    """Another entry already keyed by the mower's address must not get a twin."""
+    MockConfigEntry(domain=DOMAIN, unique_id=_MOWER_MAC.lower()).add_to_hass(hass)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=_ACCOUNT,
+        data={
+            CONF_ACCOUNTNAME: _ACCOUNT,
+            CONF_PASSWORD: "hunter2",
+            CONF_HAS_CLOUD_ACCOUNT: True,
+            CONF_USE_WIFI: True,
+            CONF_BLE_DEVICES: {_MOWER: _MOWER_MAC.lower()},
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await _reconfigure(hass, entry, {"remove_account": True}, _cloud_client())
+
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.unique_id == _ACCOUNT
+    assert CONF_ACCOUNTNAME not in entry.data
+
+
 async def test_removing_the_account_of_an_entry_with_no_ble_is_refused(
     hass: HomeAssistant,
 ) -> None:
