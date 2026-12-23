@@ -32,7 +32,6 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.loader import async_get_integration
 from pymammotion.aliyun.exceptions import CloudSetupError, TooManyRequestsException
 from pymammotion.client import MammotionClient
@@ -425,6 +424,7 @@ class MammotionConfigFlow(ConfigFlow, domain=DOMAIN):
             return await self.async_step_wifi()
 
         return self.async_show_form(
+            step_id="user",
             last_step=False,
             data_schema=vol.Schema(
                 {
@@ -665,7 +665,7 @@ class MammotionConfigFlow(ConfigFlow, domain=DOMAIN):
         )
         return self.async_update_reload_and_abort(
             entry,
-            unique_id=first_mac if holder is None else UNDEFINED,
+            unique_id=first_mac if holder is None else entry.unique_id,
             title=next(iter(ble_devices)),
             data=data,
             reason="reconfigure_successful",
@@ -735,5 +735,6 @@ class MammotionConfigFlowHandler(OptionsFlow):
         )
 
         return self.async_show_form(
+            step_id="init",
             data_schema=options_schema,
         )
