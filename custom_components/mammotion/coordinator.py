@@ -3003,11 +3003,15 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
     async def _async_setup(self) -> None:
         handle = self.manager.mower(self.device_name)
         if handle is not None:
+
+            async def _on_push(_pushed: DeviceSnapshot) -> None:
+                # The connection change a report causes is pushed after that report,
+                # with the state from before it.
+                await self._on_state_changed(handle.snapshot)
+
             self._subscriptions.extend(
                 [
-                    handle.subscribe_state_changed(
-                        self._guarded(self._on_state_changed)
-                    ),
+                    handle.subscribe_state_changed(self._guarded(_on_push)),
                     handle.subscribe_device_status(
                         self._guarded(self._async_update_status)
                     ),
