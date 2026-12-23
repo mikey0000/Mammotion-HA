@@ -106,6 +106,7 @@ PLATFORMS: list[Platform] = [
     Platform.SELECT,
     Platform.TIME,
     Platform.CAMERA,
+    Platform.IMAGE,
     Platform.UPDATE,
     Platform.VACUUM,
 ]

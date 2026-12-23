@@ -88,6 +88,11 @@
         "name": "Rear camera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Real View"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Last error"

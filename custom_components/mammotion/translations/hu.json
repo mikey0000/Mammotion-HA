@@ -88,6 +88,11 @@
         "name": "Hátsó kamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Valós nézet"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Utolsó hiba"

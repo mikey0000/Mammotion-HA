@@ -13,6 +13,11 @@
         "default": "mdi:map-marker-radius"
       }
     },
+    "image": {
+      "real_view": {
+        "default": "mdi:image-filter-hdr"
+      }
+    },
     "button": {
       "wake_up": {
         "default": "mdi:alarm"
