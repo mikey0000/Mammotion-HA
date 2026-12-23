@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Neuspešna zaustavitev vračanja na polnilno postajo."
     },
+    "refused_in_mode": {
+      "message": "{device_name} tega v trenutnem stanju ({mode}) ne more izvesti."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} je v premoru in nima opravila za nadaljevanje. Začnite novo opravilo z izbranimi območji ali najprej ustavite kosilnico."
+    },
     "command_failed": {
       "message": "Ukaza ni bilo možno poslati."
     },

@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Das Stoppen der Rückkehr des Mähroboters zur Ladestation ist fehlgeschlagen."
     },
+    "refused_in_mode": {
+      "message": "{device_name} kann das im aktuellen Zustand ({mode}) nicht ausführen."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} ist pausiert und hat keine Aufgabe zum Fortsetzen. Starten Sie eine neue Aufgabe mit ausgewählten Bereichen oder stoppen Sie den Mähroboter zuerst."
+    },
     "command_failed": {
       "message": "Das Senden eines Befehls zum Mähroboter ist fehlgeschlagen."
     },

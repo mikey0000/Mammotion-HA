@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Impossibile interrompere il ritorno del falciatore al dock."
     },
+    "refused_in_mode": {
+      "message": "{device_name} non può farlo nello stato attuale ({mode})."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} è in pausa senza un lavoro da riprendere. Avvia un nuovo lavoro con le aree selezionate oppure arresta prima il rasaerba."
+    },
     "command_failed": {
       "message": "Impossibile inviare il comando al rasaerba."
     },
