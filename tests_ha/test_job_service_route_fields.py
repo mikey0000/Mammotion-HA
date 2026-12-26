@@ -283,8 +283,10 @@ async def test_start_does_not_resume_from_a_paused_return_to_dock() -> None:
         OperationSettings(), mode=WorkMode.MODE_CHARGING_PAUSE, bp_info=1
     )
 
-    await entity.async_start_mowing()
+    with pytest.raises(ServiceValidationError) as raised:
+        await entity.async_start_mowing()
 
+    assert raised.value.translation_key == "refused_in_mode"
     assert entity.coordinator.sent == [], "start must send nothing in this state"
 
 

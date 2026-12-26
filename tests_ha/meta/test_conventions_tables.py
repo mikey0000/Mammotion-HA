@@ -60,6 +60,8 @@ WORKMODE_LITERALS: dict[str, int] = {
 MODE_TABLES_ALLOWED: dict[str, str] = {
     "custom_components/mammotion/button.py::_DROPMOW_MODES": "the app's DropMowHandler gate",
     "custom_components/mammotion/coordinator.py::ERROR_LOG_READ_MODES": "when this integration reads the error log",
+    "custom_components/mammotion/lawn_mower.py::_RESTING_MODES": "where pause and stop are already met",
+    "custom_components/mammotion/lawn_mower.py::_PAUSED_MODES": "the two modes a held job is paused in",
 }
 
 #: Exception translation keys used in code but missing from strings.json.

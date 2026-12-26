@@ -27,7 +27,7 @@ from pymammotion.data.model.mowing_modes import BorderPatrolMode, ObstacleLapsMo
 from pymammotion.data.model.report_info import DeviceData, ReportData
 from pymammotion.http.model.product_params import WorkSettingCode
 from pymammotion.messaging.command_queue import Priority
-from pymammotion.utility.constant.device_constant import WorkMode
+from pymammotion.utility.constant.device_constant import WorkMode, device_mode
 from pymammotion.utility.constant.poll_policy import MOWING_ACTIVE_MODES
 from pymammotion.utility.device_type import DeviceType
 
@@ -106,6 +106,14 @@ PLAN_ROUTE_SCHEMA: dict[str | vol.Marker, Any] = {
 
 #: How long to wait for the mower to report the mode a job transition leads to.
 _MODE_WAIT_TIMEOUT = 60
+
+#: Modes that hold no job and no movement: pausing or stopping has nothing left to do.
+_RESTING_MODES = (
+    WorkMode.MODE_READY,
+    WorkMode.MODE_CHARGING,
+    WorkMode.MODE_SLEEPING,
+)
+_PAUSED_MODES = (WorkMode.MODE_PAUSE, WorkMode.MODE_CHARGING_PAUSE)
 
 #: Everything the app's in-job editor can change on a job already running.
 #: Deliberately excludes the job's identity and geometry — areas, route angle,
@@ -438,6 +446,10 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                 translation_domain=DOMAIN, translation_key="device_not_ready"
             )
 
+        # The app ends a job from a paused return to the dock, but never resumes it there.
+        if new_job and not modify_plan and mode == WorkMode.MODE_CHARGING_PAUSE:
+            mode = WorkMode.MODE_PAUSE
+
         if mode in (
             WorkMode.MODE_PAUSE,
             WorkMode.MODE_READY,
@@ -492,23 +504,30 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                     )
                 if mode == WorkMode.MODE_PAUSE:
                     trans_key = "resume_failed"
-                    if breakpoint_info != 0:
-                        await self.coordinator.async_send_command(
-                            "resume_execute_task",
+                    if breakpoint_info == 0:
+                        raise ServiceValidationError(
+                            translation_domain=DOMAIN,
+                            translation_key="no_job_to_resume",
+                            translation_placeholders={
+                                "device_name": self.coordinator.device_name
+                            },
+                        )
+                    await self.coordinator.async_send_command(
+                        "resume_execute_task",
+                        priority=Priority.USER,
+                        failure_key=trans_key,
+                    )
+                    await self._async_planning_step(
+                        self.coordinator.async_send_and_wait(
+                            "query_generate_route_information",
+                            "bidire_reqconver_path",
                             priority=Priority.USER,
                             failure_key=trans_key,
                         )
-                        await self._async_planning_step(
-                            self.coordinator.async_send_and_wait(
-                                "query_generate_route_information",
-                                "bidire_reqconver_path",
-                                priority=Priority.USER,
-                                failure_key=trans_key,
-                            )
-                        )
-                        await self._async_wait_for_mode(
-                            WorkMode.MODE_WORKING, failure_key=trans_key
-                        )
+                    )
+                    await self._async_wait_for_mode(
+                        WorkMode.MODE_WORKING, failure_key=trans_key
+                    )
                 if mode in (WorkMode.MODE_READY, WorkMode.MODE_INITIALIZATION):
                     trans_key = "start_failed"
                     if breakpoint_info != 0:
@@ -521,7 +540,7 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                             )
                         )
                         if not plan_only:
-                            await self.coordinator.async_send_command(
+                            await self.coordinator.async_send_and_wait(
                                 "start_job",
                                 "todev_taskctrl_ack",
                                 priority=Priority.USER,
@@ -549,91 +568,99 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                 ) from exc
             finally:
                 await self.coordinator.async_request_report_snapshot()
+        else:
+            raise self._refused_in(mode)
+
+    def _refused_in(self, mode: int) -> ServiceValidationError:
+        """Return the error for an action the mower cannot take in *mode*."""
+        return ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="refused_in_mode",
+            translation_placeholders={
+                "device_name": self.coordinator.device_name,
+                "mode": device_mode(mode)
+                .removeprefix("MODE_")
+                .replace("_", " ")
+                .lower(),
+            },
+        )
 
     async def async_dock(self) -> None:
-        """Start docking."""
-        trans_key = "pause_failed"
-
+        """Send the mower to the dock; nothing to do when it is there or on its way."""
+        await self.coordinator.async_ensure_fresh_state(wait=True)
         await self.coordinator.async_start_report_stream()
-        charge_state = self.rpt_dev_status.charge_state
         mode = self.rpt_dev_status.sys_status
         if mode is None:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="device_not_ready"
             )
+        if self.rpt_dev_status.charge_state != 0 or mode == WorkMode.MODE_RETURNING:
+            return
+        if mode not in (WorkMode.MODE_WORKING, WorkMode.MODE_READY, *_PAUSED_MODES):
+            raise self._refused_in(mode)
 
-        if charge_state == 0 and mode in (
-            WorkMode.MODE_WORKING,
-            WorkMode.MODE_PAUSE,
-            WorkMode.MODE_READY,
-            WorkMode.MODE_RETURNING,
-        ):
-            try:
-                if mode == WorkMode.MODE_WORKING:
-                    trans_key = "pause_failed"
-                    await self.coordinator.async_send_command(
-                        "pause_execute_task",
-                        priority=Priority.USER,
-                        failure_key=trans_key,
+        trans_key = "pause_failed"
+        try:
+            if mode == WorkMode.MODE_WORKING:
+                await self.coordinator.async_send_command(
+                    "pause_execute_task",
+                    priority=Priority.USER,
+                    failure_key=trans_key,
+                )
+            trans_key = "dock_failed"
+            await self.coordinator.async_send_command(
+                "return_to_dock",
+                priority=Priority.USER,
+                failure_key=trans_key,
+            )
+            await self.coordinator.async_wait_for(
+                lambda state: (
+                    isinstance(state, MowingDevice)
+                    and (
+                        state.report_data.dev.sys_status == WorkMode.MODE_RETURNING
+                        or state.report_data.dev.charge_state != 0
                     )
-
-                if mode == WorkMode.MODE_RETURNING:
-                    trans_key = "dock_cancel_failed"
-                    await self.coordinator.async_send_command(
-                        "cancel_return_to_dock",
-                        priority=Priority.USER,
-                        failure_key=trans_key,
-                    )
-                else:
-                    trans_key = "dock_failed"
-                    await self.coordinator.async_send_command(
-                        "return_to_dock",
-                        priority=Priority.USER,
-                        failure_key=trans_key,
-                    )
-            except COMMAND_EXCEPTIONS as exc:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key=trans_key
-                ) from exc
-            finally:
-                await self.coordinator.async_request_report_snapshot()
+                ),
+                timeout=_MODE_WAIT_TIMEOUT,
+                failure_key="command_unconfirmed",
+            )
+        except COMMAND_EXCEPTIONS as exc:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key=trans_key
+            ) from exc
+        finally:
+            await self.coordinator.async_request_report_snapshot()
 
     async def async_pause(self) -> None:
-        """Pause mower."""
-        trans_key = "pause_failed"
-
+        """Pause the job or the return to the dock; nothing to do when standing still."""
         await self.coordinator.async_ensure_fresh_state(wait=True)
         mode = self.rpt_dev_status.sys_status
         if mode is None:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="device_not_ready"
             )
+        if mode in (*_RESTING_MODES, *_PAUSED_MODES):
+            return
+        if mode == WorkMode.MODE_WORKING:
+            command, trans_key = "pause_execute_task", "pause_failed"
+        elif mode == WorkMode.MODE_RETURNING:
+            command, trans_key = "cancel_return_to_dock", "dock_cancel_failed"
+        else:
+            raise self._refused_in(mode)
 
-        if mode in (
-            WorkMode.MODE_WORKING,
-            WorkMode.MODE_RETURNING,
-        ):
-            try:
-                if mode == WorkMode.MODE_WORKING:
-                    trans_key = "pause_failed"
-                    await self.coordinator.async_send_command(
-                        "pause_execute_task",
-                        priority=Priority.USER,
-                        failure_key=trans_key,
-                    )
-                if mode == WorkMode.MODE_RETURNING:
-                    trans_key = "dock_cancel_failed"
-                    await self.coordinator.async_send_command(
-                        "cancel_return_to_dock",
-                        priority=Priority.USER,
-                        failure_key=trans_key,
-                    )
-            except COMMAND_EXCEPTIONS as exc:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key=trans_key
-                ) from exc
-            finally:
-                await self.coordinator.async_request_report_snapshot()
+        try:
+            await self.coordinator.async_send_command(
+                command, priority=Priority.USER, failure_key=trans_key
+            )
+            await self._async_wait_for_mode(
+                *_PAUSED_MODES, WorkMode.MODE_READY, failure_key="command_unconfirmed"
+            )
+        except COMMAND_EXCEPTIONS as exc:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key=trans_key
+            ) from exc
+        finally:
+            await self.coordinator.async_request_report_snapshot()
 
     async def async_stop(self) -> None:
         """Cancel the current job without sending the mower back to the dock."""
@@ -643,20 +670,23 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="device_not_ready"
             )
+        if mode in _RESTING_MODES:
+            return
 
         # A paused return to the dock still holds the job; the app ends it from there too.
         if mode == WorkMode.MODE_CHARGING_PAUSE:
             mode = WorkMode.MODE_PAUSE
 
-        if mode in (
+        if mode not in (
             WorkMode.MODE_PAUSE,
             WorkMode.MODE_WORKING,
             WorkMode.MODE_RETURNING,
         ):
-            try:
-                await self._async_end_job(mode)
-            finally:
-                await self.coordinator.async_request_report_snapshot()
+            raise self._refused_in(mode)
+        try:
+            await self._async_end_job(mode)
+        finally:
+            await self.coordinator.async_request_report_snapshot()
 
     @staticmethod
     async def _async_planning_step(step: Awaitable[object]) -> object:

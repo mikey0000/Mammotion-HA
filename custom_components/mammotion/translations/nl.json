@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Het is niet gelukt om te stoppen met het terugbrengen van de robot naar het laadstation."
     },
+    "refused_in_mode": {
+      "message": "{device_name} kan dit niet doen in de huidige toestand ({mode})."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} is gepauzeerd zonder taak om te hervatten. Start een nieuwe taak met geselecteerde gebieden, of stop de robot eerst."
+    },
     "command_failed": {
       "message": "Verzenden van de opdracht naar de maaier is mislukt."
     },

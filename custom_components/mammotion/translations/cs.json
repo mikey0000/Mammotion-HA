@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Nepodařilo se zastavit sekačku při návratu do doku."
     },
+    "refused_in_mode": {
+      "message": "{device_name} to v aktuálním stavu ({mode}) nemůže provést."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} je pozastavená a nemá úlohu, ve které by mohla pokračovat. Spusťte novou úlohu s vybranými oblastmi, nebo sekačku nejprve zastavte."
+    },
     "command_failed": {
       "message": "Nepodařilo se odeslat příkaz sekačce."
     },

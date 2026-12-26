@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Det gick inte att avbryta gräsklipparens återfärd till laddstationen."
     },
+    "refused_in_mode": {
+      "message": "{device_name} kan inte göra detta i sitt nuvarande läge ({mode})."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} är pausad utan något jobb att återuppta. Starta ett nytt jobb med valda områden, eller stoppa gräsklipparen först."
+    },
     "command_failed": {
       "message": "Det gick inte att skicka kommandot till gräsklipparen."
     },

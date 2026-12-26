@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Nu a reușit să oprească, când se întorcea la doc."
     },
+    "refused_in_mode": {
+      "message": "{device_name} nu poate face acest lucru în starea actuală ({mode})."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} este în pauză, fără o lucrare de reluat. Porniți o lucrare nouă cu zonele selectate sau opriți mai întâi mașina de tuns iarba."
+    },
     "command_failed": {
       "message": "Nu s-a reușit trimiterea comenzii către mașina de tuns iarba."
     },

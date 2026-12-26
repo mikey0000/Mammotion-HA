@@ -1712,6 +1712,12 @@
     "dock_cancel_failed": {
       "message": "Impossible d'empêcher la tondeuse de revenir à la base."
     },
+    "refused_in_mode": {
+      "message": "{device_name} ne peut pas faire cela dans son état actuel ({mode})."
+    },
+    "no_job_to_resume": {
+      "message": "{device_name} est en pause sans tâche à reprendre. Démarrez une nouvelle tâche avec des zones sélectionnées, ou arrêtez d'abord la tondeuse."
+    },
     "command_failed": {
       "message": "Impossible d'envoyer la commande au robot."
     },

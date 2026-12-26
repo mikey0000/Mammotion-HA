@@ -92,7 +92,6 @@ def _record_snapshot_modes(entity: MammotionLawnMowerEntity) -> list[WorkMode]:
     ("action", "mode", "key"),
     [
         (_dock, WorkMode.MODE_READY, "dock_failed"),
-        (_dock, WorkMode.MODE_RETURNING, "dock_cancel_failed"),
         (_dock, WorkMode.MODE_WORKING, "pause_failed"),
         (_pause, WorkMode.MODE_WORKING, "pause_failed"),
         (_pause, WorkMode.MODE_RETURNING, "dock_cancel_failed"),
@@ -101,7 +100,6 @@ def _record_snapshot_modes(entity: MammotionLawnMowerEntity) -> list[WorkMode]:
     ],
     ids=[
         "dock",
-        "dock while returning",
         "dock while mowing",
         "pause",
         "pause while returning",
