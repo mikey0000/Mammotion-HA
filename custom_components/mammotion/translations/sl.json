@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Oblak Mammotion ni na voljo",
-      "description": "Home Assistant se ni mogel prijaviti v oblak Mammotion za račun {account} ({error}). Naprave, povezane prek Bluetootha, še naprej delujejo. Prijava se ponovi vsakih 15 minut, največ 5-krat, z uporabo shranjene seje."
+      "description": "Home Assistant se ni mogel prijaviti v oblak Mammotion za račun {account} ({error}). Naprave, povezane prek Bluetootha, še naprej delujejo. Prijava se samodejno ponavlja z uporabo shranjene seje, po vsakem neuspehu z daljšim premorom."
     },
     "cloud_login_failed": {
       "title": "Oblak Mammotion ni povezan",
-      "description": "Home Assistant se ni mogel prijaviti v oblak Mammotion za račun {account} ({error}) in je prenehal s ponovnimi poskusi. Naprave, povezane prek Bluetootha, še naprej delujejo. Ko bo storitev Mammotion spet dosegljiva, znova naložite integracijo Mammotion."
+      "description": "Home Assistant se ni mogel prijaviti v oblak Mammotion za račun {account} ({error}) niti po več poskusih. Naprave, povezane prek Bluetootha, še naprej delujejo. Znova se prijavite v integracijo Mammotion."
     },
     "cloud_login_rate_limited": {
       "title": "Prijava v oblak Mammotion je omejena",
-      "description": "Oblak Mammotion omejuje zahteve za prijavo za {account}, zato se Home Assistant ni mogel povezati in ne bo poskusil znova. Naprave, povezane prek Bluetootha, še naprej delujejo. Počakajte približno eno uro, nato znova naložite integracijo Mammotion."
+      "description": "Oblak Mammotion omejuje zahteve za prijavo za {account}, zato se Home Assistant ni mogel povezati. Naprave, povezane prek Bluetootha, še naprej delujejo. Prijava se bo pozneje samodejno ponovila; ni vam treba storiti ničesar."
     },
     "cloud_transport_unavailable": {
       "title": "Povezavo z oblakom Mammotion je treba znova nastaviti",

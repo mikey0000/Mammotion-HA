@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Mammotion-cloud niet beschikbaar",
-      "description": "Home Assistant kon niet inloggen bij de Mammotion-cloud voor {account} ({error}). Apparaten die via Bluetooth verbonden zijn, blijven werken. Het inloggen wordt elke 15 minuten opnieuw geprobeerd, maximaal 5 keer, met de opgeslagen sessie."
+      "description": "Home Assistant kon niet inloggen bij de Mammotion-cloud voor {account} ({error}). Apparaten die via Bluetooth verbonden zijn, blijven werken. Het inloggen wordt automatisch opnieuw geprobeerd met de opgeslagen sessie, na elke mislukking met een langere pauze."
     },
     "cloud_login_failed": {
       "title": "Mammotion-cloud niet verbonden",
-      "description": "Home Assistant kon niet inloggen bij de Mammotion-cloud voor {account} ({error}) en probeert het niet meer. Apparaten die via Bluetooth verbonden zijn, blijven werken. Herlaad de Mammotion-integratie zodra de Mammotion-dienst weer bereikbaar is."
+      "description": "Home Assistant kon niet inloggen bij de Mammotion-cloud voor {account} ({error}) ook niet na meerdere pogingen. Apparaten die via Bluetooth verbonden zijn, blijven werken. Log opnieuw in bij de Mammotion-integratie."
     },
     "cloud_login_rate_limited": {
       "title": "Aanmelden bij de Mammotion-cloud beperkt",
-      "description": "De Mammotion-cloud beperkt aanmeldverzoeken voor {account}, waardoor Home Assistant geen verbinding kon maken en het niet opnieuw probeert. Apparaten die via Bluetooth zijn verbonden blijven werken. Wacht ongeveer een uur en herlaad daarna de Mammotion-integratie."
+      "description": "De Mammotion-cloud beperkt aanmeldverzoeken voor {account}, waardoor Home Assistant geen verbinding kon maken. Apparaten die via Bluetooth zijn verbonden blijven werken. Het inloggen wordt later automatisch opnieuw geprobeerd; je hoeft niets te doen."
     },
     "cloud_transport_unavailable": {
       "title": "De verbinding met de Mammotion-cloud moet opnieuw worden ingesteld",

@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Cloud Mammotion indisponibil",
-      "description": "Home Assistant nu s-a putut conecta la cloud-ul Mammotion pentru {account} ({error}). Dispozitivele conectate prin Bluetooth continuă să funcționeze. Conectarea este reîncercată la fiecare 15 minute, de cel mult 5 ori, folosind sesiunea salvată."
+      "description": "Home Assistant nu s-a putut conecta la cloud-ul Mammotion pentru {account} ({error}). Dispozitivele conectate prin Bluetooth continuă să funcționeze. Conectarea este reîncercată automat folosind sesiunea salvată, cu o pauză mai lungă după fiecare eșec."
     },
     "cloud_login_failed": {
       "title": "Cloud Mammotion neconectat",
-      "description": "Home Assistant nu s-a putut conecta la cloud-ul Mammotion pentru {account} ({error}) și a încetat să mai încerce. Dispozitivele conectate prin Bluetooth continuă să funcționeze. Reîncărcați integrarea Mammotion după ce serviciul Mammotion este din nou accesibil."
+      "description": "Home Assistant nu s-a putut conecta la cloud-ul Mammotion pentru {account} ({error}) nici după mai multe încercări. Dispozitivele conectate prin Bluetooth continuă să funcționeze. Autentificați-vă din nou în integrarea Mammotion."
     },
     "cloud_login_rate_limited": {
       "title": "Conectarea la cloudul Mammotion este limitată",
-      "description": "Cloudul Mammotion limitează cererile de conectare pentru {account}, astfel încât Home Assistant nu s-a putut conecta și nu va reîncerca. Dispozitivele conectate prin Bluetooth continuă să funcționeze. Așteptați aproximativ o oră, apoi reîncărcați integrarea Mammotion."
+      "description": "Cloudul Mammotion limitează cererile de conectare pentru {account}, astfel încât Home Assistant nu s-a putut conecta. Dispozitivele conectate prin Bluetooth continuă să funcționeze. Conectarea va fi reîncercată automat mai târziu; nu trebuie să faceți nimic."
     },
     "cloud_transport_unavailable": {
       "title": "Conexiunea la cloudul Mammotion trebuie reconfigurată",

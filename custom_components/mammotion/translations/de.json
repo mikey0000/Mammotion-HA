@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "Die Mammotion-Cloud ist nicht verfügbar.",
-      "description": "Home Assistant konnte sich für {account} nicht bei der Mammotion-Cloud anmelden ({error}). Über Bluetooth verbundene Geräte funktionieren weiter. Die Anmeldung wird alle 15 Minuten mit der gespeicherten Sitzung erneut versucht. (bis zu 5 mal)"
+      "description": "Home Assistant konnte sich für {account} nicht bei der Mammotion-Cloud anmelden ({error}). Über Bluetooth verbundene Geräte funktionieren weiter. Die Anmeldung wird mit der gespeicherten Sitzung automatisch erneut versucht, nach jedem Fehlschlag mit längerem Abstand."
     },
     "cloud_login_failed": {
       "title": "Die Mammotion-Cloud ist nicht verbunden.",
-      "description": "Home Assistant konnte sich für {account} nicht bei der Mammotion-Cloud anmelden ({error}) und versucht es nicht mehr. Über Bluetooth verbundene Geräte funktionieren weiter. Laden Sie die Mammotion-Integration neu, sobald der Mammotion-Dienst wieder erreichbar ist."
+      "description": "Home Assistant konnte sich für {account} nicht bei der Mammotion-Cloud anmelden ({error}) auch nach mehreren Versuchen. Über Bluetooth verbundene Geräte funktionieren weiter. Melden Sie sich in der Mammotion-Integration erneut an."
     },
     "cloud_login_rate_limited": {
       "title": "Anmeldung bei der Mammotion-Cloud begrenzt",
-      "description": "Die Mammotion-Cloud begrenzt Anmeldeanfragen für {account}, daher konnte Home Assistant keine Verbindung herstellen und versucht es nicht erneut. Über Bluetooth verbundene Geräte funktionieren weiter. Warten Sie etwa eine Stunde und laden Sie dann die Mammotion-Integration neu."
+      "description": "Die Mammotion-Cloud begrenzt Anmeldeanfragen für {account}, daher konnte Home Assistant keine Verbindung herstellen. Über Bluetooth verbundene Geräte funktionieren weiter. Die Anmeldung wird später automatisch erneut versucht; Sie müssen nichts tun."
     },
     "cloud_transport_unavailable": {
       "title": "Die Verbindung zur Mammotion-Cloud muss neu eingerichtet werden",

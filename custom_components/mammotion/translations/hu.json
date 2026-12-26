@@ -1936,15 +1936,15 @@
     },
     "cloud_login_retrying": {
       "title": "A Mammotion felhő nem érhető el",
-      "description": "A Home Assistant nem tudott bejelentkezni a Mammotion felhőbe a(z) {account} fiókkal ({error}). A Bluetooth-on csatlakozó eszközök továbbra is működnek. A bejelentkezést 15 percenként, legfeljebb 5 alkalommal újrapróbálja a mentett munkamenettel."
+      "description": "A Home Assistant nem tudott bejelentkezni a Mammotion felhőbe a(z) {account} fiókkal ({error}). A Bluetooth-on csatlakozó eszközök továbbra is működnek. A bejelentkezést a mentett munkamenettel automatikusan újrapróbálja, minden sikertelen kísérlet után hosszabb várakozással."
     },
     "cloud_login_failed": {
       "title": "A Mammotion felhő nincs csatlakoztatva",
-      "description": "A Home Assistant nem tudott bejelentkezni a Mammotion felhőbe a(z) {account} fiókkal ({error}), és felhagyott a próbálkozással. A Bluetooth-on csatlakozó eszközök továbbra is működnek. Töltsd újra a Mammotion integrációt, amint a Mammotion szolgáltatás ismét elérhető."
+      "description": "A Home Assistant nem tudott bejelentkezni a Mammotion felhőbe a(z) {account} fiókkal ({error}) több próbálkozás után sem. A Bluetooth-on csatlakozó eszközök továbbra is működnek. Jelentkezz be újra a Mammotion integrációba."
     },
     "cloud_login_rate_limited": {
       "title": "A Mammotion felhőbe való bejelentkezés korlátozva",
-      "description": "A Mammotion felhő korlátozza a bejelentkezési kéréseket ehhez: {account}, ezért a Home Assistant nem tudott csatlakozni, és nem próbálkozik újra. A Bluetooth-on csatlakoztatott eszközök továbbra is működnek. Várjon körülbelül egy órát, majd töltse újra a Mammotion integrációt."
+      "description": "A Mammotion felhő korlátozza a bejelentkezési kéréseket ehhez: {account}, ezért a Home Assistant nem tudott csatlakozni. A Bluetooth-on csatlakoztatott eszközök továbbra is működnek. A bejelentkezést később automatikusan újrapróbálja; nincs teendője."
     },
     "cloud_transport_unavailable": {
       "title": "A Mammotion felhőkapcsolatot újra be kell állítani",
