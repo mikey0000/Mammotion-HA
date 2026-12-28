@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -244,6 +245,37 @@ async def test_an_unknown_device_is_not_forced_into_one_of_several_entries(
 
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "bluetooth_confirm"
+
+
+@pytest.mark.usefixtures("enable_bluetooth")
+@pytest.mark.regression
+async def test_a_known_address_reported_under_another_name_keeps_its_stored_name(
+    hass: HomeAssistant,
+) -> None:
+    """A plausible alternate BLE name for a configured address must not add a mower.
+
+    Discovery prepended the advertised alias next to the configured name and
+    reloaded the entry, registering another mower for one MAC (#980).
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=_ACCOUNT,
+        data={
+            CONF_ACCOUNTNAME: _ACCOUNT,
+            CONF_HAS_CLOUD_ACCOUNT: True,
+            CONF_BLE_DEVICES: {_MOWER: _MOWER_MAC.lower()},
+        },
+    )
+    entry.add_to_hass(hass)
+    entry.mock_state(hass, ConfigEntryState.LOADED)
+
+    with patch.object(hass.config_entries, "async_schedule_reload") as schedule_reload:
+        result = await _discover(hass, "Luba-VS123457", _MOWER_MAC)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.data[CONF_BLE_DEVICES] == {_MOWER: _MOWER_MAC.lower()}
+    schedule_reload.assert_not_called()
 
 
 async def test_adding_an_account_makes_it_the_entry_identity(

@@ -266,10 +266,16 @@ class MammotionConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _async_abort_if_owned(self, name: str, address: str) -> None:
         """Abort when an entry owns this device, recording it in that entry first."""
         if entry := await self.check_and_update_bluetooth_device(name, address):
-            ble_devices = {
-                name: format_mac(address),
-                **entry.data.get(CONF_BLE_DEVICES, {}),
-            }
+            formatted = format_mac(address)
+            ble_devices: dict[str, str] = entry.data.get(CONF_BLE_DEVICES, {})
+            if formatted in {format_mac(known) for known in ble_devices.values()}:
+                # The address is already configured, possibly under another name
+                # (for example one corrupted by an advertisement cache). Keep the
+                # stored name: a second key registers another mower for the same
+                # address and reloads the entry.
+                self._abort_if_unique_id_configured()
+                return
+            ble_devices = {name: formatted, **ble_devices}
             # Exactly one reload: check_and_update_bluetooth_device schedules it
             # when an address changed, and core schedules it here when this adds a
             # device to the entry.  Two would set up a competing client while the
