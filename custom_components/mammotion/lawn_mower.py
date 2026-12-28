@@ -28,6 +28,7 @@ from pymammotion.data.model.report_info import DeviceData, ReportData
 from pymammotion.http.model.product_params import WorkSettingCode
 from pymammotion.messaging.command_queue import Priority
 from pymammotion.utility.constant.device_constant import WorkMode, device_mode
+from pymammotion.utility.constant.device_enums import BreakPointReason
 from pymammotion.utility.constant.poll_policy import MOWING_ACTIVE_MODES
 from pymammotion.utility.device_type import DeviceType
 
@@ -433,9 +434,11 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
         LOGGER.debug(operational_settings)
 
         mode = self.rpt_dev_status.sys_status
-        breakpoint_info = self.report_data.work.bp_info
+        breakpoint_reason = self.report_data.work.break_point_reason
         # Checked on the state just refreshed: a job started elsewhere may not have shown yet.
-        if plan_only and (mode in MOWING_ACTIVE_MODES or breakpoint_info != 0):
+        if plan_only and (
+            mode in MOWING_ACTIVE_MODES or breakpoint_reason != BreakPointReason.NONE
+        ):
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="plan_needs_idle_mower",
@@ -446,11 +449,24 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                 translation_domain=DOMAIN, translation_key="device_not_ready"
             )
 
-        # The app ends a job from a paused return to the dock, but never resumes it there.
-        if new_job and not modify_plan and mode == WorkMode.MODE_CHARGING_PAUSE:
-            mode = WorkMode.MODE_PAUSE
+        # Before anything is sent: cancelling the return first would strand the mower.
+        if (
+            not new_job
+            and not modify_plan
+            and mode in (WorkMode.MODE_PAUSE, WorkMode.MODE_RETURNING)
+            and breakpoint_reason == BreakPointReason.NONE
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="no_job_to_resume",
+                translation_placeholders={"device_name": self.coordinator.device_name},
+            )
 
-        if mode in (
+        # The app ends a job from a paused return to the dock, but never resumes it there.
+        replaces_paused_return = (
+            new_job and not modify_plan and mode == WorkMode.MODE_CHARGING_PAUSE
+        )
+        if replaces_paused_return or mode in (
             WorkMode.MODE_PAUSE,
             WorkMode.MODE_READY,
             WorkMode.MODE_RETURNING,
@@ -465,7 +481,7 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                     return
 
                 if new_job and mode in (
-                    WorkMode.MODE_PAUSE,
+                    *_PAUSED_MODES,
                     WorkMode.MODE_WORKING,
                     WorkMode.MODE_RETURNING,
                 ):
@@ -475,11 +491,11 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                         WorkMode.MODE_READY, failure_key=trans_key
                     )
                     # The breakpoint still reported belongs to the job just ended.
-                    breakpoint_info = 0
+                    breakpoint_reason = BreakPointReason.NONE
                 elif (
                     new_job
                     and mode in (WorkMode.MODE_READY, WorkMode.MODE_INITIALIZATION)
-                    and breakpoint_info != 0
+                    and breakpoint_reason != BreakPointReason.NONE
                 ):
                     # The app refuses to plan a job while a breakpoint stands.
                     await self._async_end_job(WorkMode.MODE_PAUSE)
@@ -490,7 +506,7 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                         failure_key=trans_key,
                         job_ended=True,
                     )
-                    breakpoint_info = 0
+                    breakpoint_reason = BreakPointReason.NONE
                 elif mode == WorkMode.MODE_RETURNING:
                     trans_key = "dock_cancel_failed"
                     await self.coordinator.async_send_and_wait(
@@ -504,14 +520,6 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                     )
                 if mode == WorkMode.MODE_PAUSE:
                     trans_key = "resume_failed"
-                    if breakpoint_info == 0:
-                        raise ServiceValidationError(
-                            translation_domain=DOMAIN,
-                            translation_key="no_job_to_resume",
-                            translation_placeholders={
-                                "device_name": self.coordinator.device_name
-                            },
-                        )
                     await self.coordinator.async_send_command(
                         "resume_execute_task",
                         priority=Priority.USER,
@@ -530,7 +538,7 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                     )
                 if mode in (WorkMode.MODE_READY, WorkMode.MODE_INITIALIZATION):
                     trans_key = "start_failed"
-                    if breakpoint_info != 0:
+                    if breakpoint_reason != BreakPointReason.NONE:
                         await self._async_planning_step(
                             self.coordinator.async_send_and_wait(
                                 "query_generate_route_information",
@@ -674,11 +682,8 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
             return
 
         # A paused return to the dock still holds the job; the app ends it from there too.
-        if mode == WorkMode.MODE_CHARGING_PAUSE:
-            mode = WorkMode.MODE_PAUSE
-
         if mode not in (
-            WorkMode.MODE_PAUSE,
+            *_PAUSED_MODES,
             WorkMode.MODE_WORKING,
             WorkMode.MODE_RETURNING,
         ):
@@ -725,7 +730,7 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
                     WorkMode.MODE_PAUSE, WorkMode.MODE_READY, failure_key=trans_key
                 )
 
-            if mode == WorkMode.MODE_PAUSE:
+            if mode in _PAUSED_MODES:
                 trans_key = "pause_failed"
                 await self.coordinator.async_send_command(
                     "cancel_job", priority=Priority.USER, failure_key=trans_key
@@ -749,7 +754,11 @@ class MammotionLawnMowerEntity(MammotionBaseEntity, LawnMowerEntity):  # type: i
             lambda state: (
                 isinstance(state, MowingDevice)
                 and state.report_data.dev.sys_status in modes
-                and not (job_ended and state.report_data.work.bp_info != 0)
+                and not (
+                    job_ended
+                    and state.report_data.work.break_point_reason
+                    != BreakPointReason.NONE
+                )
             ),
             timeout=_MODE_WAIT_TIMEOUT,
             failure_key=failure_key,

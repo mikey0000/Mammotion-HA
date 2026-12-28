@@ -1716,7 +1716,7 @@
       "message": "{device_name} kan inte göra detta i sitt nuvarande läge ({mode})."
     },
     "no_job_to_resume": {
-      "message": "{device_name} är pausad utan något jobb att återuppta. Starta ett nytt jobb med valda områden, eller stoppa gräsklipparen först."
+      "message": "{device_name} har inget jobb att återuppta. Starta ett nytt jobb med valda områden, eller stoppa gräsklipparen först."
     },
     "command_failed": {
       "message": "Det gick inte att skicka kommandot till gräsklipparen."

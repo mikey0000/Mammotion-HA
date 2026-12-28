@@ -93,29 +93,23 @@ async def test_a_refusal_names_the_mode_in_plain_words() -> None:
 
 
 @pytest.mark.regression
-@pytest.mark.parametrize(
-    ("mode", "responses", "sent"),
-    [
-        pytest.param(WorkMode.MODE_PAUSE, {}, [], id="paused"),
-        pytest.param(
-            WorkMode.MODE_RETURNING,
-            {"cancel_return_to_dock": WorkMode.MODE_PAUSE},
-            ["cancel_return_to_dock"],
-            id="returning",
-        ),
-    ],
-)
-async def test_start_without_a_job_to_resume_says_so(
-    mode: WorkMode, responses: dict[str, WorkMode], sent: list[str]
+@pytest.mark.parametrize("mode", [WorkMode.MODE_PAUSE, WorkMode.MODE_RETURNING])
+@pytest.mark.parametrize("bp_info", [0, -1])
+async def test_start_without_a_job_to_resume_sends_nothing(
+    mode: WorkMode, bp_info: int
 ) -> None:
-    """A mower paused without an unfinished job stayed put while start reported success."""
-    entity = _off_the_dock(mode, responses)
+    """Start used to cancel the return first, which left the mower on the lawn.
+
+    The mower also reports -1 for "no breakpoint", which passed for a job to resume.
+    """
+    entity = _off_the_dock(mode)
+    entity.coordinator.data.report_data.work.bp_info = bp_info
 
     with pytest.raises(ServiceValidationError) as raised:
         await entity.async_start_mowing()
 
     assert raised.value.translation_key == "no_job_to_resume"
-    assert entity.coordinator.sent == sent
+    assert entity.coordinator.sent == []
 
 
 @pytest.mark.regression

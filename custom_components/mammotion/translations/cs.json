@@ -1716,7 +1716,7 @@
       "message": "{device_name} to v aktuálním stavu ({mode}) nemůže provést."
     },
     "no_job_to_resume": {
-      "message": "{device_name} je pozastavená a nemá úlohu, ve které by mohla pokračovat. Spusťte novou úlohu s vybranými oblastmi, nebo sekačku nejprve zastavte."
+      "message": "{device_name} nemá úlohu, ve které by mohla pokračovat. Spusťte novou úlohu s vybranými oblastmi, nebo sekačku nejprve zastavte."
     },
     "command_failed": {
       "message": "Nepodařilo se odeslat příkaz sekačce."

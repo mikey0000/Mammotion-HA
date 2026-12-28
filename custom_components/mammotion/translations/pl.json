@@ -1716,7 +1716,7 @@
       "message": "{device_name} nie może tego zrobić w bieżącym stanie ({mode})."
     },
     "no_job_to_resume": {
-      "message": "{device_name} jest wstrzymana i nie ma zadania do wznowienia. Rozpocznij nowe zadanie z wybranymi obszarami albo najpierw zatrzymaj kosiarkę."
+      "message": "{device_name} nie ma zadania do wznowienia. Rozpocznij nowe zadanie z wybranymi obszarami albo najpierw zatrzymaj kosiarkę."
     },
     "command_failed": {
       "message": "Nie udało się wysłać polecenia do kosiarki."

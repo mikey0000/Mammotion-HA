@@ -1716,7 +1716,7 @@
       "message": "{device_name} nu poate face acest lucru în starea actuală ({mode})."
     },
     "no_job_to_resume": {
-      "message": "{device_name} este în pauză, fără o lucrare de reluat. Porniți o lucrare nouă cu zonele selectate sau opriți mai întâi mașina de tuns iarba."
+      "message": "{device_name} nu are nicio lucrare de reluat. Porniți o lucrare nouă cu zonele selectate sau opriți mai întâi mașina de tuns iarba."
     },
     "command_failed": {
       "message": "Nu s-a reușit trimiterea comenzii către mașina de tuns iarba."

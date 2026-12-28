@@ -1716,7 +1716,7 @@
       "message": "{device_name} tega v trenutnem stanju ({mode}) ne more izvesti."
     },
     "no_job_to_resume": {
-      "message": "{device_name} je v premoru in nima opravila za nadaljevanje. Začnite novo opravilo z izbranimi območji ali najprej ustavite kosilnico."
+      "message": "{device_name} nima opravila za nadaljevanje. Začnite novo opravilo z izbranimi območji ali najprej ustavite kosilnico."
     },
     "command_failed": {
       "message": "Ukaza ni bilo možno poslati."

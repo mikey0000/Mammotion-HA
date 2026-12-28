@@ -1716,7 +1716,7 @@
       "message": "{device_name} cannot do this in its current state ({mode})."
     },
     "no_job_to_resume": {
-      "message": "{device_name} is paused without a job to resume. Start a new job with areas selected, or stop the mower first."
+      "message": "{device_name} has no job to resume. Start a new job with areas selected, or stop the mower first."
     },
     "command_failed": {
       "message": "Failed to send command to the mower."

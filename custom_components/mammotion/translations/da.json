@@ -1716,7 +1716,7 @@
       "message": "{device_name} kan ikke gøre dette i sin nuværende tilstand ({mode})."
     },
     "no_job_to_resume": {
-      "message": "{device_name} er sat på pause uden en opgave at genoptage. Start en ny opgave med valgte områder, eller stop først plæneklipperen."
+      "message": "{device_name} har ingen opgave at genoptage. Start en ny opgave med valgte områder, eller stop først plæneklipperen."
     },
     "command_failed": {
       "message": "Kunne ikke sende kommando til plæneklipperen."

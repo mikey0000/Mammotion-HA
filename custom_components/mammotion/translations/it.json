@@ -1716,7 +1716,7 @@
       "message": "{device_name} non può farlo nello stato attuale ({mode})."
     },
     "no_job_to_resume": {
-      "message": "{device_name} è in pausa senza un lavoro da riprendere. Avvia un nuovo lavoro con le aree selezionate oppure arresta prima il rasaerba."
+      "message": "{device_name} non ha alcun lavoro da riprendere. Avvia un nuovo lavoro con le aree selezionate oppure arresta prima il rasaerba."
     },
     "command_failed": {
       "message": "Impossibile inviare il comando al rasaerba."

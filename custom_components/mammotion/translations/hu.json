@@ -1716,7 +1716,7 @@
       "message": "{device_name} ezt a jelenlegi állapotában ({mode}) nem tudja végrehajtani."
     },
     "no_job_to_resume": {
-      "message": "{device_name} szünetel, és nincs folytatható feladata. Indítson új feladatot a kiválasztott területekkel, vagy előbb állítsa le a fűnyírót."
+      "message": "{device_name} nem rendelkezik folytatható feladattal. Indítson új feladatot a kiválasztott területekkel, vagy előbb állítsa le a fűnyírót."
     },
     "command_failed": {
       "message": "Nem sikerült parancsot küldeni a fűnyírónak."
