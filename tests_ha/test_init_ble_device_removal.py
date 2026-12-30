@@ -24,24 +24,29 @@ from custom_components.mammotion.models import MammotionDevices
 from tests_ha.ble_advertisements import inject_advertisement
 
 _MOWER = "Luba-VS123456"
+_ALIAS = "Luba-VS123457"
 _HEARD_MAC = "aa:bb:cc:dd:ee:01"
 #: Never advertised by any test, so the bluetooth manager does not know it.
 _UNHEARD_MAC = "0a:0b:0c:0d:0e:0f"
 
 
-def _loaded_ble_entry(hass: HomeAssistant, address: str) -> MockConfigEntry:
+def _loaded_ble_entry(
+    hass: HomeAssistant, address: str, *, aliases: tuple[str, ...] = ()
+) -> MockConfigEntry:
     """Add a loaded entry that has ``_MOWER`` configured over BLE at ``address``.
 
     The handler reads the account's devices off ``runtime_data`` only to refuse
     the ones the cloud lists, and a BLE mower is never among them.
     """
+    ble_devices = {_MOWER: address}
+    ble_devices.update({alias: address.upper() for alias in aliases})
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id="owner@example.com",
         data={
             CONF_ACCOUNTNAME: "owner@example.com",
             CONF_HAS_CLOUD_ACCOUNT: True,
-            CONF_BLE_DEVICES: {_MOWER: address},
+            CONF_BLE_DEVICES: ble_devices,
         },
     )
     entry.add_to_hass(hass)
@@ -89,3 +94,55 @@ async def test_removing_a_ble_mower_still_in_range_is_refused(
 
     assert entry.data[CONF_BLE_DEVICES] == {_MOWER: _HEARD_MAC}
     assert _MOWER in store.device_data
+
+
+@pytest.mark.usefixtures("enable_bluetooth")
+@pytest.mark.regression
+async def test_removing_an_alias_sharing_an_advertised_mower_is_allowed(
+    hass: HomeAssistant, device_registry: dr.DeviceRegistry
+) -> None:
+    """Removing a duplicate name leaves the mower covered by its existing name."""
+    entry = _loaded_ble_entry(hass, _HEARD_MAC, aliases=(_ALIAS,))
+    store = async_get_store(hass, entry)
+    store.async_update_device_data(_ALIAS, {"name": _ALIAS})
+    device = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, _ALIAS)}
+    )
+    inject_advertisement(hass, _MOWER, _HEARD_MAC.upper())
+
+    with patch.object(
+        hass.config_entries, "async_schedule_reload", autospec=True
+    ) as reload:
+        assert await async_remove_config_entry_device(hass, entry, device) is True
+
+    assert entry.data[CONF_BLE_DEVICES] == {_MOWER: _HEARD_MAC}
+    assert _ALIAS not in store.device_data
+    reload.assert_called_once_with(entry.entry_id)
+
+
+@pytest.mark.regression
+async def test_removing_a_ble_mower_from_an_unloaded_entry_forgets_it(
+    hass: HomeAssistant, device_registry: dr.DeviceRegistry
+) -> None:
+    """An unloaded entry still drops the removed BLE name so it stays gone."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="owner@example.com",
+        data={
+            CONF_ACCOUNTNAME: "owner@example.com",
+            CONF_HAS_CLOUD_ACCOUNT: True,
+            CONF_BLE_DEVICES: {_MOWER: _UNHEARD_MAC},
+        },
+    )
+    entry.add_to_hass(hass)
+    device = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, _MOWER)}
+    )
+
+    with patch.object(
+        hass.config_entries, "async_schedule_reload", autospec=True
+    ) as reload:
+        assert await async_remove_config_entry_device(hass, entry, device) is True
+
+    assert entry.data[CONF_BLE_DEVICES] == {}
+    reload.assert_not_called()
