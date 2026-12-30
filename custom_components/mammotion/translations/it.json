@@ -1335,6 +1335,14 @@
           "name": "Modalità bordo",
           "description": "Solo tosaerba: giri del perimetro prima del taglio, da 0 a 4, 100 = Automatico."
         },
+        "border_mode": {
+          "name": "Ordine di taglio",
+          "description": "Ordine tracciato (prima perimetro o griglia)."
+        },
+        "obstacle_laps": {
+          "name": "Numero di giri sulle zone No-go",
+          "description": "Numero di giri intorno alle zone No-go."
+        },
         "route_model": {
           "name": "Schema di percorso",
           "description": "Solo tosaerba: 0 = zigzag, 1 = scacchiera, 2 = zigzag adattivo, 3 = solo perimetro."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Modalità bordo",
           "description": "Solo tosaerba."
+        },
+        "border_mode": {
+          "name": "Ordine di taglio",
+          "description": "Ordine tracciato (prima perimetro o griglia)."
+        },
+        "obstacle_laps": {
+          "name": "Numero di giri sulle zone No-go",
+          "description": "Numero di giri intorno alle zone No-go."
         },
         "route_model": {
           "name": "Schema di percorso",

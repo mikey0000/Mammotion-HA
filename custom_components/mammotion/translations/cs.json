@@ -1335,6 +1335,14 @@
           "name": "Režim okrajů",
           "description": "Pouze sekačka: počet objezdů obvodu před sečením, 0–4, 100 = Automaticky."
         },
+        "border_mode": {
+          "name": "Pořadí trasy sečení",
+          "description": "Pořadí trasy cesty (nejprve obvod nebo mřížka)."
+        },
+        "obstacle_laps": {
+          "name": "Sečení no-go zón",
+          "description": "Počet okruhů kolem no-go zón."
+        },
         "route_model": {
           "name": "Vzor trasy",
           "description": "Pouze sekačka: 0 = cik-cak, 1 = šachovnice, 2 = adaptivní cik-cak, 3 = pouze obvod."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Režim okrajů",
           "description": "Pouze sekačka."
+        },
+        "border_mode": {
+          "name": "Pořadí trasy sečení",
+          "description": "Pořadí trasy cesty (nejprve obvod nebo mřížka)."
+        },
+        "obstacle_laps": {
+          "name": "Sečení no-go zón",
+          "description": "Počet okruhů kolem no-go zón."
         },
         "route_model": {
           "name": "Vzor trasy",

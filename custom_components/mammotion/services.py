@@ -14,11 +14,16 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
+from pymammotion.data.model.generate_route_information import (
+    GenerateRouteInformation,
+)
 from pymammotion.data.model.hash_list import CommDataCouple, Plan, SvgFrameList
 from pymammotion.data.model.mowing_modes import (
     BorderPatrolMode,
     CuttingMode,
     DetectionStrategy,
+    MowOrder,
+    ObstacleLapsMode,
     PathAngleSetting,
 )
 from pymammotion.data.model.pool_state import PoolPlan
@@ -111,6 +116,8 @@ def _in_enum(enum: type[IntEnum]) -> vol.All:
 _MOWER_ONLY_FIELDS = {
     vol.Optional("knife_height"): vol.All(vol.Coerce(int), vol.Range(min=20, max=100)),
     vol.Optional("edge_mode"): _in_enum(BorderPatrolMode),
+    vol.Optional("border_mode"): _in_enum(MowOrder),
+    vol.Optional("obstacle_laps"): _in_enum(ObstacleLapsMode),
     vol.Optional("route_model"): _in_enum(CuttingMode),
     vol.Optional("ultrasonic_barrier"): _in_enum(DetectionStrategy),
     vol.Optional("ride_boundary_distance"): vol.All(
@@ -497,6 +504,7 @@ def _mower_task_info(
     settings use edit_task's field names, so a row can be fed back into it.
     """
     running = coordinator.running_plan
+    path_order = GenerateRouteInformation.decode_path_order(plan.reserved)
     return {
         "task_id": plan.plan_id,
         "entity_id": _task_button_entity_id(hass, coordinator, plan.plan_id),
@@ -513,6 +521,8 @@ def _mower_task_info(
         "knife_height": plan.knife_height,
         "speed": plan.speed,
         "edge_mode": plan.edge_mode,
+        "border_mode": path_order.edge_mode,
+        "obstacle_laps": path_order.obstacle_laps,
         "route_model": plan.route_model,
         "ultrasonic_barrier": plan.ultrasonic_barrier,
         "ride_boundary_distance": plan.ride_boundary_distance,
@@ -596,6 +606,11 @@ def _build_mower_plan(data: dict[str, Any], base: Plan | None = None) -> Plan:
             plan = dataclasses.replace(plan, **{key: data[key]})
     if (auto_change := data.get("auto_change_direction")) is not None:
         plan = dataclasses.replace(plan, auto_change_direction=bool(auto_change))
+    if "border_mode" in data or "obstacle_laps" in data:
+        plan = plan.with_path_order(
+            border_mode=data.get("border_mode"),
+            obstacle_laps=data.get("obstacle_laps"),
+        )
     return plan
 
 
@@ -648,6 +663,24 @@ def _check_auto_edge_laps(
         return
     check_auto_laps(
         coordinator, "edge_mode", data.get("edge_mode"), WorkSettingCode.edge_mode
+    )
+
+
+def _check_auto_obstacle_laps(
+    coordinator: MammotionReportUpdateCoordinator,
+    data: Mapping[str, Any],
+    stored: Plan | None = None,
+) -> None:
+    """Refuse Auto no-go laps the model does not offer; the schedule's own value is let through."""
+    if stored is not None:
+        path_order = GenerateRouteInformation.decode_path_order(stored.reserved)
+        if data.get("obstacle_laps") == path_order.obstacle_laps:
+            return
+    check_auto_laps(
+        coordinator,
+        "obstacle_laps",
+        data.get("obstacle_laps"),
+        WorkSettingCode.obstacle_edge_mode,
     )
 
 
@@ -957,6 +990,7 @@ def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
             _check_auto_change_direction(mower[0], call.data)
             _check_detection_strategy(mower[0], call.data, base)
             _check_auto_edge_laps(mower[0], call.data, base)
+            _check_auto_obstacle_laps(mower[0], call.data, base)
             await mower[0].async_edit_mower_task(
                 _build_mower_plan(dict(call.data), base)
             )
@@ -982,6 +1016,7 @@ def async_setup_services(hass: HomeAssistant) -> None:  # noqa: C901
             _check_auto_change_direction(mower, call.data)
             _check_detection_strategy(mower, call.data)
             _check_auto_edge_laps(mower, call.data)
+            _check_auto_obstacle_laps(mower, call.data)
             await mower.async_create_mower_task(_build_mower_plan(dict(call.data)))
         else:
             _check_spino_speed(call.data)

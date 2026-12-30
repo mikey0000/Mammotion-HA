@@ -1335,6 +1335,14 @@
           "name": "Način robov",
           "description": "Samo kosilnica: število krogov ob robu pred košnjo, 0–4, 100 = Samodejno."
         },
+        "border_mode": {
+          "name": "Vrstni red",
+          "description": "Vrstni red poti (obod ali cikcak prvo)."
+        },
+        "obstacle_laps": {
+          "name": "Krogi košnje po robu prepovedanih con",
+          "description": "Krogi košnje po robu prepovedanih con."
+        },
         "route_model": {
           "name": "Vzorec poti",
           "description": "Samo kosilnica: 0 = cikcak, 1 = šahovnica, 2 = prilagodljivi cikcak, 3 = samo rob."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Način robov",
           "description": "Samo kosilnica."
+        },
+        "border_mode": {
+          "name": "Vrstni red",
+          "description": "Vrstni red poti (obod ali cikcak prvo)."
+        },
+        "obstacle_laps": {
+          "name": "Krogi košnje po robu prepovedanih con",
+          "description": "Krogi košnje po robu prepovedanih con."
         },
         "route_model": {
           "name": "Vzorec poti",

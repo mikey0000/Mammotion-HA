@@ -1335,6 +1335,14 @@
           "name": "Kanttilstand",
           "description": "Kun plæneklipper: omgange langs kanten før klipning, 0–4, 100 = Automatisk."
         },
+        "border_mode": {
+          "name": "Klipningsrækkefølge",
+          "description": "Klippebane rækkefølge (Kant først eller gitter først)."
+        },
+        "obstacle_laps": {
+          "name": "No-go Zone Klipning Omgange",
+          "description": "Antal omgange rundt om No-go Zones."
+        },
         "route_model": {
           "name": "Kørselsmønster",
           "description": "Kun plæneklipper: 0 = zigzag, 1 = skakbræt, 2 = adaptiv zigzag, 3 = kun kant."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Kanttilstand",
           "description": "Kun plæneklipper."
+        },
+        "border_mode": {
+          "name": "Klipningsrækkefølge",
+          "description": "Klippebane rækkefølge (Kant først eller gitter først)."
+        },
+        "obstacle_laps": {
+          "name": "No-go Zone Klipning Omgange",
+          "description": "Antal omgange rundt om No-go Zones."
         },
         "route_model": {
           "name": "Kørselsmønster",

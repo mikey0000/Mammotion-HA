@@ -1335,6 +1335,14 @@
           "name": "Kantläge",
           "description": "Endast klippare: varv längs kanten före klippning, 0–4, 100 = Automatiskt."
         },
+        "border_mode": {
+          "name": "Klippordning",
+          "description": "Klippordning (kantklippning först eller rutnät först)."
+        },
+        "obstacle_laps": {
+          "name": "Varv för kantklippning i förbjudna zoner",
+          "description": "Antal varv runt förbjudna zoner."
+        },
         "route_model": {
           "name": "Körmönster",
           "description": "Endast klippare: 0 = sicksack, 1 = schackbräde, 2 = adaptiv sicksack, 3 = endast kant."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Kantläge",
           "description": "Endast klippare."
+        },
+        "border_mode": {
+          "name": "Klippordning",
+          "description": "Klippordning (kantklippning först eller rutnät först)."
+        },
+        "obstacle_laps": {
+          "name": "Varv för kantklippning i förbjudna zoner",
+          "description": "Antal varv runt förbjudna zoner."
         },
         "route_model": {
           "name": "Körmönster",
