@@ -73,6 +73,23 @@ from .entity import (
     name_starts_with_prefix,
 )
 
+#: ``rpt_rtk.mqtt_rtk_info.rtk_switch`` names the active correction source.
+#: ``RTKPositionMode`` shares the proto ``rtk_used_type`` values (0-3).
+_RTK_SWITCH_POSITION_MODES = {
+    "RTK_USED_LORA": RTKPositionMode.RTK_OVER_DATALINK,
+    "RTK_USED_INTERNET": RTKPositionMode.RTK_OVER_INTERNET,
+    "RTK_USED_NRTK": RTKPositionMode.INAVI_NET_RTK,
+    "RTK_USED_NRTK_BOX": RTKPositionMode.INAVI_RTK_BOX,
+}
+
+
+def _mower_position_mode(mower_data: MowingDevice) -> str:
+    """Return the mower's active correction source as a position-mode state."""
+    return _RTK_SWITCH_POSITION_MODES.get(
+        mower_data.report_data.rtk.mqtt_rtk_info.rtk_switch,
+        RTKPositionMode.UNKNOWN,
+    ).name.lower()
+
 
 class MowerDataFormatter:
     """Helper class for formatting mower data."""
@@ -441,9 +458,7 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         key="position_mode",
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
-        value_fn=lambda mower_data: RTKPositionMode(
-            mower_data.report_data.basestation_info.rtk_status
-        ).name.lower(),
+        value_fn=_mower_position_mode,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
@@ -647,7 +662,7 @@ RTK_SENSOR_TYPES: tuple[MammotionRTKSensorEntityDescription, ...] = (
         key="position_mode",
         state_class=None,
         device_class=SensorDeviceClass.ENUM,
-        value_fn=lambda rtk_data: RTKPositionMode(rtk_data.rtk_status).name.lower(),
+        value_fn=lambda rtk_data: RTKPositionMode(rtk_data.rtk_switch).name.lower(),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionRTKSensorEntityDescription(
