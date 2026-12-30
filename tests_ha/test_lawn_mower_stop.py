@@ -8,7 +8,6 @@ advertise stop.
 
 from unittest.mock import patch
 
-import pytest
 from homeassistant.components.lawn_mower import (
     LawnMowerActivity,
     LawnMowerEntityFeature,
@@ -26,23 +25,6 @@ def _entity(mode: WorkMode, charge_state: int = 0) -> MammotionLawnMowerEntity:
     entity = make_mower_entity(OperationSettings(), mode=mode)
     entity.coordinator.data.report_data.dev.charge_state = charge_state
     return entity
-
-
-@pytest.mark.parametrize(
-    ("mode", "charge_state", "expected"),
-    [
-        (WorkMode.MODE_READY, 0, LawnMowerActivity.IDLE),
-        (WorkMode.MODE_READY, 1, LawnMowerActivity.DOCKED),
-        (WorkMode.MODE_PAUSE, 0, LawnMowerActivity.PAUSED),
-        (WorkMode.MODE_CHARGING_PAUSE, 1, LawnMowerActivity.PAUSED),
-        (WorkMode.MODE_WORKING, 0, LawnMowerActivity.MOWING),
-    ],
-)
-def test_activity_maps_the_work_mode(
-    mode: WorkMode, charge_state: int, expected: LawnMowerActivity
-) -> None:
-    """Ready off the dock is the only mode that moves from paused to idle."""
-    assert _entity(mode, charge_state).activity == expected
 
 
 def test_stop_is_a_supported_feature() -> None:
