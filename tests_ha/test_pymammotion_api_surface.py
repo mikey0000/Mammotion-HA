@@ -29,7 +29,7 @@ from pymammotion.client import MammotionClient
 from pymammotion.device.handle import DeviceHandle
 
 #: Last release that predates the APIs below.  The pin must move past it.
-_RELEASE_WITHOUT_THESE_APIS = "0.9.9"
+_RELEASE_WITHOUT_THESE_APIS = "0.12.0"
 
 _MANIFEST = (
     Path(__file__).parent.parent / "custom_components" / "mammotion" / "manifest.json"
@@ -235,3 +235,10 @@ def test_the_positioning_gates_and_accessors_exist() -> None:
     assert "class FuseLocalizationStatus(UnknownTolerantIntEnum)" in _source(
         "data/model/enums.py"
     )
+
+
+def test_the_texture_map_apis_exist() -> None:
+    """image.py imports or calls these; 0.12.0 has none of them."""
+    assert "async def fetch_texture_map(" in _source("client.py")
+    assert "def supports_texture_map(" in _source("utility/device_type.py")
+    assert "def texture_map_corners(" in _source("data/model/generate_geojson.py")

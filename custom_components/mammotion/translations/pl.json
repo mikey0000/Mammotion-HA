@@ -88,6 +88,11 @@
         "name": "Tylna kamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Widok rzeczywisty"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Ostatni błąd"

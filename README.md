@@ -25,6 +25,7 @@ This integration allows you to control and monitor Mammotion products, e.g robot
 - Start, stop, pause, and dock the mower
 - Monitor the mower's status (e.g., mowing, charging, idle)
 - View the mower's battery level
+- See the lawn from above on mowers with the app's Real View map (needs a cloud login)
 - Start a mow based on configuration
 - Start an existing scheduled task/s
 - More features being added all the time!

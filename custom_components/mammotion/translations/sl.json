@@ -88,6 +88,11 @@
         "name": "Zadnja kamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Resnični pogled"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Zadnja napaka"

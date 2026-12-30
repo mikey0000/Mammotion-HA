@@ -6,6 +6,7 @@ skips the device bring-up; ``async_set_up_ble_only_entry`` then runs the real
 handle's ``restore_device`` replaces that record as the real handle does.
 """
 
+import dataclasses
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import partial
@@ -66,6 +67,18 @@ def ble_only_platforms(*platforms: Platform) -> Iterator[None]:
         patch.object(integration, "_async_bring_up_devices", autospec=True),
     ):
         client_cls.side_effect = lambda **_kwargs: ble_only_client()
+        yield
+
+
+@contextmanager
+def cloud_identity() -> Iterator[None]:
+    """Give the mowers set up inside the ``iot_id`` a cloud account's mower has."""
+    build = integration._create_ble_only_device
+    with patch.object(
+        integration,
+        "_create_ble_only_device",
+        side_effect=lambda name: dataclasses.replace(build(name), iot_id="iot-1"),
+    ):
         yield
 
 

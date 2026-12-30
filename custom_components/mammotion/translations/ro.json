@@ -88,6 +88,11 @@
         "name": "Camera din spate"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Vizualizare reală"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Ultima eroare"

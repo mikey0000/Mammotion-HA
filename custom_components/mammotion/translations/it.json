@@ -88,6 +88,11 @@
         "name": "Telecamera posteriore"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Vista reale"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Ultimo errore"

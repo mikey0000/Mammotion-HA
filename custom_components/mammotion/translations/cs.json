@@ -88,6 +88,11 @@
         "name": "Zadní kamera"
       }
     },
+    "image": {
+      "real_view": {
+        "name": "Reálný pohled"
+      }
+    },
     "sensor": {
       "error_1_message": {
         "name": "Poslední chyba"
