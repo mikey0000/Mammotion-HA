@@ -107,8 +107,13 @@ async def _setup(
     return entry
 
 
-async def _later(hass: HomeAssistant) -> None:
-    async_fire_time_changed(hass, dt_util.utcnow() + _LATER)
+def _issue_key(hass: HomeAssistant, entry: MockConfigEntry) -> str | None:
+    issue = login_issue(hass, entry)
+    return issue.translation_key if issue else None
+
+
+async def _later(hass: HomeAssistant, wait: timedelta = _LATER) -> None:
+    async_fire_time_changed(hass, dt_util.utcnow() + wait)
     # Home Assistant retries a setup in a background task.
     await hass.async_block_till_done(wait_background_tasks=True)
 
@@ -237,55 +242,8 @@ def _transport_refused() -> ReLoginRequiredError:
     "make_exc",
     [
         pytest.param(lambda: CloudSetupError("openId isEmpty"), id="cloud_setup"),
-        pytest.param(lambda: TooManyRequestsException("HTTP 429", "iot"), id="429"),
-        pytest.param(lambda: TransportRateLimitedError("banned"), id="ban"),
         pytest.param(_transport_refused, id="transport_refused"),
         pytest.param(lambda: UnauthorizedExceptionError("401"), id="unauthorized"),
-    ],
-)
-async def test_a_refusal_or_rate_limit_is_shown_and_never_retried(
-    hass: HomeAssistant,
-    slot: list[MagicMock],
-    entries: list[MockConfigEntry],
-    make_exc: Callable[[], Exception],
-) -> None:
-    """These counted as transient, so a deterministic refusal was re-sent on a timer."""
-    client = make_cloud_client(make_exc(), None)
-    entry = await _setup(hass, slot, entries, client)
-
-    await _later(hass)
-
-    assert client.restore_credentials.await_count == 1
-    assert entry.data[CONF_AEP_DATA] == CACHED_SESSION
-    issue = login_issue(hass, entry)
-    assert issue is not None
-    assert issue.translation_key == "cloud_login_failed"
-
-
-@pytest.mark.regression
-async def test_an_auth_rate_limit_shows_the_rate_limit_issue_and_is_not_retried(
-    hass: HomeAssistant,
-    slot: list[MagicMock],
-    entries: list[MockConfigEntry],
-) -> None:
-    """An oauth2/token 429 was retried as a network fault, then shown as a generic outage."""
-    client = make_cloud_client(RateLimitedError("oauth2/token", 3600.0), None)
-    entry = await _setup(hass, slot, entries, client)
-
-    await _later(hass)
-
-    assert entry.state is ConfigEntryState.LOADED
-    assert client.restore_credentials.await_count == 1
-    assert entry.data[CONF_AEP_DATA] == CACHED_SESSION
-    assert reauth_flows(hass) == []
-    issue = login_issue(hass, entry)
-    assert issue is not None
-    assert issue.translation_key == "cloud_login_rate_limited"
-
-
-@pytest.mark.parametrize(
-    "make_exc",
-    [
         pytest.param(lambda: LoginException("no session"), id="login_exception"),
         pytest.param(lambda: AuthorizationCodeError("refused"), id="auth_code"),
         pytest.param(lambda: ValueError("malformed payload"), id="fault"),
@@ -295,20 +253,91 @@ async def test_an_auth_rate_limit_shows_the_rate_limit_issue_and_is_not_retried(
         ),
     ],
 )
-async def test_any_other_failure_is_shown_and_never_retried(
+async def test_a_refusal_is_retried_three_times_then_asks_to_sign_in(
     hass: HomeAssistant,
     slot: list[MagicMock],
     entries: list[MockConfigEntry],
     make_exc: Callable[[], Exception],
 ) -> None:
-    """Only a network fault is worth retrying."""
-    client = make_cloud_client(make_exc(), None)
+    """The entry stayed loaded without a mower until somebody reloaded it."""
+    client = make_cloud_client(*(make_exc() for _ in range(6)))
+    entry = await _setup(hass, slot, entries, client)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert _issue_key(hass, entry) == "cloud_login_retrying"
+
+    for hours in (1, 2, 4):
+        assert reauth_flows(hass) == []
+        await _later(hass, timedelta(hours=hours))
+    await _later(hass, timedelta(days=2))
+
+    assert client.restore_credentials.await_count == 1 + 3
+    client.login_and_initiate_cloud.assert_not_awaited()
+    assert len(reauth_flows(hass)) == 1
+    assert _issue_key(hass, entry) == "cloud_login_failed"
+    assert entry.data[CONF_AEP_DATA] == CACHED_SESSION
+
+
+@pytest.mark.regression
+async def test_a_retry_that_succeeds_brings_the_mower_back(
+    hass: HomeAssistant,
+    slot: list[MagicMock],
+    entries: list[MockConfigEntry],
+) -> None:
+    """Only a manual reload did, even when the cloud had recovered long before."""
+    client = make_cloud_client(ValueError("malformed payload"), None, None)
     entry = await _setup(hass, slot, entries, client)
 
     await _later(hass)
 
+    # setup, the retry, and the setup the reload ran
+    assert client.restore_credentials.await_count == 3
     assert entry.state is ConfigEntryState.LOADED
+    assert _issue_key(hass, entry) is None
+
+
+async def test_no_retry_follows_an_unload(
+    hass: HomeAssistant,
+    slot: list[MagicMock],
+    entries: list[MockConfigEntry],
+) -> None:
+    """A retry left behind would reload an entry the user has disabled."""
+    client = make_cloud_client(ValueError("malformed payload"), None)
+    entry = await _setup(hass, slot, entries, client)
+
+    await hass.config_entries.async_unload(entry.entry_id)
+    await _later(hass)
+
     assert client.restore_credentials.await_count == 1
-    issue = login_issue(hass, entry)
-    assert issue is not None
-    assert issue.translation_key == "cloud_login_failed"
+    assert _issue_key(hass, entry) is None
+
+
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    "make_exc",
+    [
+        pytest.param(lambda: RateLimitedError("oauth2/token", 3600.0), id="login"),
+        pytest.param(lambda: TooManyRequestsException("HTTP 429", "iot"), id="429"),
+        pytest.param(lambda: TransportRateLimitedError("banned"), id="ban"),
+    ],
+)
+async def test_a_rate_limit_is_waited_out_and_never_asks_to_sign_in(
+    hass: HomeAssistant,
+    slot: list[MagicMock],
+    entries: list[MockConfigEntry],
+    make_exc: Callable[[], Exception],
+) -> None:
+    """A new sign-in would only add to the requests the cloud is limiting."""
+    client = make_cloud_client(*(make_exc() for _ in range(8)))
+    entry = await _setup(hass, slot, entries, client)
+
+    await _later(hass, timedelta(minutes=59))
+    assert client.restore_credentials.await_count == 1
+
+    for hours in (1, 2, 4, 8, 12, 12):
+        await _later(hass, timedelta(hours=hours))
+
+    assert client.restore_credentials.await_count == 1 + 6
+    assert entry.data[CONF_AEP_DATA] == CACHED_SESSION
+    assert reauth_flows(hass) == []
+    assert _issue_key(hass, entry) == "cloud_login_rate_limited"

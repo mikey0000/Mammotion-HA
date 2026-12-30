@@ -2,10 +2,10 @@
 
 Without one, Home Assistant retries the setup itself (``test_init_cloud_login``).
 A BLE mower keeps the entry useful, so it loads without the cloud, shows a repair,
-and retries every 15 minutes up to five times through ``restore_credentials`` —
-the cached refresh-token path, never ``login_and_initiate_cloud``.  A retry that
-succeeds reloads the entry, which is what builds the cloud devices' coordinators
-and entities.
+and retries at growing intervals for as long as it takes through
+``restore_credentials``, the cached refresh-token path, never
+``login_and_initiate_cloud``.  A retry that succeeds reloads the entry, which is what
+builds the cloud devices' coordinators and entities.
 """
 
 import asyncio
@@ -38,6 +38,7 @@ from custom_components.mammotion.const import CONF_AEP_DATA
 pytestmark = pytest.mark.usefixtures("enable_bluetooth")
 
 _RETRY_INTERVAL = timedelta(minutes=15)
+_WAITS = [timedelta(hours=hours) for hours in (0.25, 0.5, 1, 2, 4, 8, 12)]
 _CALLBACK_TIMEOUT = 1.0
 
 
@@ -86,6 +87,17 @@ async def _advance(hass: HomeAssistant, periods: int = 1) -> None:
     for _ in range(periods):
         async_fire_time_changed(hass, dt_util.utcnow() + _RETRY_INTERVAL)
         await hass.async_block_till_done()
+
+
+async def _wait_for_retry(hass: HomeAssistant, client: MagicMock) -> timedelta:
+    """Return the wait before the next retry, having let that retry run."""
+    made = client.restore_credentials.await_count
+    for wait in _WAITS:
+        async_fire_time_changed(hass, dt_util.utcnow() + wait)
+        await hass.async_block_till_done()
+        if client.restore_credentials.await_count > made:
+            return wait
+    pytest.fail(f"no retry within {_WAITS[-1]}")
 
 
 @pytest.mark.regression
@@ -139,22 +151,25 @@ async def test_no_retry_runs_before_the_interval(
     assert client.restore_credentials.await_count == 1
 
 
-async def test_retries_stop_after_five_failures(
+@pytest.mark.regression
+async def test_an_outage_is_retried_at_growing_intervals_and_never_given_up(
     hass: HomeAssistant,
     patched_client: list[MagicMock],
     unload_after: list[MockConfigEntry],
 ) -> None:
-    """The retries are bounded; the repair then says the integration has stopped trying."""
-    client = make_cloud_client(*(_outage() for _ in range(7)))
+    """The retries stopped after 75 minutes, leaving a longer outage to a manual reload."""
+    client = make_cloud_client(*(_outage() for _ in range(60)))
     entry = await _setup(hass, patched_client, client, unload_after)
 
-    await _advance(hass, periods=7)
+    waits = [await _wait_for_retry(hass, client) for _ in range(50)]
 
-    assert client.restore_credentials.await_count == 1 + 5
+    hours = [wait / timedelta(hours=1) for wait in waits]
+    assert hours[:8] == [0.25, 0.5, 1, 2, 4, 8, 12, 12]
+    assert set(hours[8:]) == {12}, "a long outage must not end the retries"
     issue = login_issue(hass, entry)
     assert issue is not None
-    assert issue.translation_key == "cloud_login_failed"
-    assert entry.state is ConfigEntryState.LOADED
+    assert issue.translation_key == "cloud_login_retrying"
+    assert reauth_flows(hass) == [], "signing in again does not end an outage"
 
 
 async def test_a_successful_retry_reloads_the_entry_to_bring_the_cloud_up(
