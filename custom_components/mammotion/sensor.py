@@ -74,6 +74,11 @@ from .entity import (
 )
 
 
+def _rssi_or_unknown(value: int | None) -> int | None:
+    """Return ``unknown`` for the firmware's 0 RSSI sentinel on absent links."""
+    return value or None
+
+
 class MowerDataFormatter:
     """Helper class for formatting mower data."""
 
@@ -297,7 +302,9 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        value_fn=lambda mower_data: mower_data.report_data.connect.ble_rssi,
+        value_fn=lambda mower_data: _rssi_or_unknown(
+            mower_data.report_data.connect.ble_rssi
+        ),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
@@ -305,7 +312,9 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        value_fn=lambda mower_data: mower_data.report_data.connect.wifi_rssi,
+        value_fn=lambda mower_data: _rssi_or_unknown(
+            mower_data.report_data.connect.wifi_rssi
+        ),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
@@ -313,7 +322,9 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        value_fn=lambda mower_data: mower_data.report_data.connect.mnet_rssi,
+        value_fn=lambda mower_data: _rssi_or_unknown(
+            mower_data.report_data.connect.mnet_rssi
+        ),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
@@ -634,7 +645,7 @@ RTK_SENSOR_TYPES: tuple[MammotionRTKSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        value_fn=lambda rtk_data: rtk_data.wifi_rssi,
+        value_fn=lambda rtk_data: _rssi_or_unknown(rtk_data.wifi_rssi),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionRTKSensorEntityDescription(
@@ -681,7 +692,7 @@ SPINO_SENSOR_TYPES: tuple[MammotionSpinoSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        value_fn=lambda spino_data: spino_data.pool_state.ble_rssi,
+        value_fn=lambda spino_data: _rssi_or_unknown(spino_data.pool_state.ble_rssi),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSpinoSensorEntityDescription(
@@ -689,7 +700,7 @@ SPINO_SENSOR_TYPES: tuple[MammotionSpinoSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
-        value_fn=lambda spino_data: spino_data.pool_state.wifi_rssi,
+        value_fn=lambda spino_data: _rssi_or_unknown(spino_data.pool_state.wifi_rssi),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
