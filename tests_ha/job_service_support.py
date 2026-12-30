@@ -4,7 +4,7 @@ import asyncio
 from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import create_autospec
 
 import voluptuous as vol
 from homeassistant.core import HomeAssistant, State
@@ -118,20 +118,19 @@ def make_mower_entity(
     device.report_data.dev.charge_state = 1
     device.report_data.work.bp_info = bp_info
     mower = ScriptedMower(device, responses or {}, failures or {})
-    coordinator = MagicMock(spec=MammotionReportUpdateCoordinator)
+    # Autospecced, so a call the real coordinator would refuse fails here too.
+    coordinator = create_autospec(MammotionReportUpdateCoordinator, instance=True)
     coordinator.unique_name = "Luba-VA123456"
     coordinator.device_name = "Luba-VA123456"
     coordinator.data = device
     coordinator.operation_settings = settings
     coordinator.sent = mower.sent
-    coordinator.async_wait_for = AsyncMock(side_effect=mower.wait_for)
-    coordinator.async_ensure_fresh_state = AsyncMock()
-    coordinator.async_request_report_snapshot = AsyncMock()
-    coordinator.async_plan_route = AsyncMock(side_effect=mower.plan_route)
-    coordinator.async_modify_plan_route = AsyncMock(return_value=True)
-    coordinator.async_send_command = AsyncMock(side_effect=mower.send)
-    coordinator.async_send_and_wait = AsyncMock(side_effect=mower.send)
-    coordinator.async_modify_running_job = AsyncMock(return_value=True)
+    coordinator.async_wait_for.side_effect = mower.wait_for
+    coordinator.async_plan_route.side_effect = mower.plan_route
+    coordinator.async_modify_plan_route.return_value = True
+    coordinator.async_send_command.side_effect = mower.send
+    coordinator.async_send_and_wait.side_effect = mower.send
+    coordinator.async_modify_running_job.return_value = True
     entity = MammotionLawnMowerEntity(coordinator)
     states = {
         "switch.area_front": State("switch.area_front", "on", {"hash": "111"}),

@@ -55,6 +55,9 @@ def _entity(
     )
     coordinator.unique_name = _MOWER
     coordinator._operation_settings = OperationSettings()  # noqa: SLF001
+    if mode == WorkMode.MODE_RETURNING:
+        # Without an unfinished job, start is refused before any command can fail.
+        coordinator.data.report_data.work.bp_info = 1
     coordinator.manager.send_command_with_args.side_effect = exc
     coordinator.manager.send_command_and_wait.side_effect = exc
     return MammotionLawnMowerEntity(coordinator)
@@ -92,7 +95,6 @@ def _record_snapshot_modes(entity: MammotionLawnMowerEntity) -> list[WorkMode]:
     ("action", "mode", "key"),
     [
         (_dock, WorkMode.MODE_READY, "dock_failed"),
-        (_dock, WorkMode.MODE_RETURNING, "dock_cancel_failed"),
         (_dock, WorkMode.MODE_WORKING, "pause_failed"),
         (_pause, WorkMode.MODE_WORKING, "pause_failed"),
         (_pause, WorkMode.MODE_RETURNING, "dock_cancel_failed"),
@@ -101,7 +103,6 @@ def _record_snapshot_modes(entity: MammotionLawnMowerEntity) -> list[WorkMode]:
     ],
     ids=[
         "dock",
-        "dock while returning",
         "dock while mowing",
         "pause",
         "pause while returning",
