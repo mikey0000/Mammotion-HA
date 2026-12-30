@@ -1335,6 +1335,14 @@
           "name": "Tryb krawędzi",
           "description": "Tylko kosiarka: liczba okrążeń krawędzi przed koszeniem, 0–4, 100 = Automatycznie."
         },
+        "border_mode": {
+          "name": "Kolejność ruchów",
+          "description": "Kolejność ścieżki (najpierw Perimeter lub siatka)."
+        },
+        "obstacle_laps": {
+          "name": "Strefa No-go Mowing Laps",
+          "description": "Liczba okrążeń wokół stref bez zmian."
+        },
         "route_model": {
           "name": "Wzór trasy",
           "description": "Tylko kosiarka: 0 = zygzak, 1 = szachownica, 2 = adaptacyjny zygzak, 3 = tylko krawędź."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Tryb krawędzi",
           "description": "Tylko kosiarka."
+        },
+        "border_mode": {
+          "name": "Kolejność ruchów",
+          "description": "Kolejność ścieżki (najpierw Perimeter lub siatka)."
+        },
+        "obstacle_laps": {
+          "name": "Strefa No-go Mowing Laps",
+          "description": "Liczba okrążeń wokół stref bez zmian."
         },
         "route_model": {
           "name": "Wzór trasy",

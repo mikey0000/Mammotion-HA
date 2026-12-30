@@ -63,8 +63,8 @@ _PLAN_NOT_EDITABLE: dict[str, str] = {
         "a create sends the app default (use the trimmer)"
     ),
     "reserved": (
-        "byte 2 is `enabled`; bytes 0-1 (mow order, obstacle laps) need a "
-        "pymammotion Plan helper for the echo offset (#947)"
+        "byte 2 is `enabled`; bytes 0-1 are exposed through border_mode and "
+        "obstacle_laps (Plan.with_path_order)"
     ),
 }
 

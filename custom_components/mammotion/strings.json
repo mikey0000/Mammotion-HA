@@ -1335,6 +1335,14 @@
           "name": "Edge mode",
           "description": "Mower-only: perimeter laps before mowing, 0–4, 100 = Auto."
         },
+        "border_mode": {
+          "name": "Mow order",
+          "description": "Mowing path order (Perimeter first or grid first)."
+        },
+        "obstacle_laps": {
+          "name": "No-go zone mowing laps",
+          "description": "Number of laps around No-go zones."
+        },
         "route_model": {
           "name": "Path pattern",
           "description": "Mower-only: 0 = zigzag, 1 = chessboard, 2 = adaptive zigzag, 3 = perimeter only."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Edge mode",
           "description": "Mower-only."
+        },
+        "border_mode": {
+          "name": "Mow order",
+          "description": "Mowing path order (Perimeter first or grid first)."
+        },
+        "obstacle_laps": {
+          "name": "No-go zone mowing laps",
+          "description": "Number of laps around No-go zones."
         },
         "route_model": {
           "name": "Path pattern",

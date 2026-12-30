@@ -1335,6 +1335,14 @@
           "name": "Randmodus",
           "description": "Alleen maaier: rondes langs de rand vóór het maaien, 0–4, 100 = Automatisch."
         },
+        "border_mode": {
+          "name": "Maaivolgorde",
+          "description": "Maaivolgorde (rand eerst of gazon eerst)."
+        },
+        "obstacle_laps": {
+          "name": "Het aantal ronden rond verboden zones",
+          "description": "Het aantal ronden rond verboden zones."
+        },
         "route_model": {
           "name": "Rijpatroon",
           "description": "Alleen maaier: 0 = zigzag, 1 = schaakbord, 2 = adaptieve zigzag, 3 = alleen rand."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Randmodus",
           "description": "Alleen maaier."
+        },
+        "border_mode": {
+          "name": "Maaivolgorde",
+          "description": "Maaivolgorde (rand eerst of gazon eerst)."
+        },
+        "obstacle_laps": {
+          "name": "Het aantal ronden rond verboden zones",
+          "description": "Het aantal ronden rond verboden zones."
         },
         "route_model": {
           "name": "Rijpatroon",

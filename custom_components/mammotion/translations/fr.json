@@ -1335,6 +1335,14 @@
           "name": "Mode bordure",
           "description": "Tondeuse uniquement : tours de bordure avant la tonte, de 0 à 4, 100 = Automatique."
         },
+        "border_mode": {
+          "name": "Ordre de tonte",
+          "description": "Ordre du chemin de tonte (bordure d'abord ou grille d'abord)."
+        },
+        "obstacle_laps": {
+          "name": "Tours de tonte des zones interdites",
+          "description": "Nombre de tours de tonte des zones interdites."
+        },
         "route_model": {
           "name": "Motif de trajet",
           "description": "Tondeuse uniquement : 0 = zigzag, 1 = damier, 2 = zigzag adaptatif, 3 = bordure uniquement."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Mode bordure",
           "description": "Tondeuse uniquement."
+        },
+        "border_mode": {
+          "name": "Ordre de tonte",
+          "description": "Ordre du chemin de tonte (bordure d'abord ou grille d'abord)."
+        },
+        "obstacle_laps": {
+          "name": "Tours de tonte des zones interdites",
+          "description": "Nombre de tours de tonte des zones interdites."
         },
         "route_model": {
           "name": "Motif de trajet",

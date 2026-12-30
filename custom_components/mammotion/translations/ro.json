@@ -1335,6 +1335,14 @@
           "name": "Mod margine",
           "description": "Doar mașina de tuns: ture pe margine înainte de tuns, 0–4, 100 = Automat."
         },
+        "border_mode": {
+          "name": "Comanda Mow",
+          "description": "Ordinul căii de mormânt (primul sau grila întâi)."
+        },
+        "obstacle_laps": {
+          "name": "Zonele fără urme",
+          "description": "Numărul de lacuri în jurul zonelor fără destinaţie."
+        },
         "route_model": {
           "name": "Model de traseu",
           "description": "Doar mașina de tuns: 0 = zigzag, 1 = tablă de șah, 2 = zigzag adaptiv, 3 = doar margine."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Mod margine",
           "description": "Doar mașina de tuns."
+        },
+        "border_mode": {
+          "name": "Comanda Mow",
+          "description": "Ordinul căii de mormânt (primul sau grila întâi)."
+        },
+        "obstacle_laps": {
+          "name": "Zonele fără urme",
+          "description": "Numărul de lacuri în jurul zonelor fără destinaţie."
         },
         "route_model": {
           "name": "Model de traseu",

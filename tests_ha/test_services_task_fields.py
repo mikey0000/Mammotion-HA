@@ -12,6 +12,9 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from pymammotion.data.model.generate_route_information import (
+    GenerateRouteInformation,
+)
 from pymammotion.data.model.hash_list import Plan
 from pymammotion.data.model.pool_state import PoolPlan
 from pymammotion.http.model.product_params import WorkSettingCode
@@ -40,7 +43,7 @@ def _every_setting_changed() -> Plan:
     return Plan(
         plan_id=_PLAN_ID,
         task_name="Front lawn",
-        reserved="\x0b\x0c\x0a\x0a\x0a\x12\x14\x0a",
+        reserved="\x0a\x0c\x0a\x0a\x0a\x12\x14\x0a",
         weeks=[1, 3, 5],
         start_time="08:30",
         end_time="11:00",
@@ -76,6 +79,14 @@ def _sent_plan(task_mower: TaskMower, method: str) -> Plan:
     return mock.await_args.args[0]
 
 
+def _plan_field(plan: Plan, field: str) -> object:
+    """Return the value get_task reports for an edit_task field."""
+    if field in ("border_mode", "obstacle_laps"):
+        path_order = GenerateRouteInformation.decode_path_order(plan.reserved)
+        return getattr(path_order, "edge_mode" if field == "border_mode" else field)
+    return getattr(plan, _PLAN_ATTRIBUTE.get(field, field))
+
+
 async def test_a_get_task_row_fed_back_to_edit_task_changes_nothing(
     hass: HomeAssistant, entity_registry: er.EntityRegistry
 ) -> None:
@@ -89,8 +100,7 @@ async def test_a_get_task_row_fed_back_to_edit_task_changes_nothing(
     untouched = sorted(
         field
         for field in _mower_edit_fields()
-        if getattr(plan, _PLAN_ATTRIBUTE.get(field, field))
-        == getattr(Plan(), _PLAN_ATTRIBUTE.get(field, field))
+        if _plan_field(plan, field) == _plan_field(Plan(), field)
     )
     assert not untouched, f"give these a non-default value in the fixture: {untouched}"
 
@@ -267,7 +277,96 @@ async def test_create_task_delivers_the_path_pattern_settings(
 @pytest.mark.parametrize(
     ("field", "value"),
     [
+        pytest.param("border_mode", 0, id="mow-order"),
+        pytest.param("obstacle_laps", 2, id="no-go-laps"),
+    ],
+)
+async def test_create_task_delivers_the_path_order_settings(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, field: str, value: int
+) -> None:
+    """``border_mode`` and ``obstacle_laps`` live in ``reserved[0:2]`` (#947)."""
+    task_mower = setup_task_mower(hass, entity_registry)
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_CREATE_TASK,
+        {"entity_id": task_mower.mower, "name": "Back lawn", field: str(value)},
+        blocking=True,
+    )
+
+    sent = _sent_plan(task_mower, "async_create_mower_task")
+    assert _plan_field(sent, field) == value
+
+
+async def test_edit_task_changes_one_path_order_setting_and_keeps_the_other(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Each reserved byte is written on its own, leaving the other and the rest intact."""
+    plan = _every_setting_changed()
+    task_mower = setup_task_mower(hass, entity_registry, plan)
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_EDIT_TASK,
+        {"entity_id": task_mower.buttons[_PLAN_ID], "border_mode": 1},
+        blocking=True,
+    )
+
+    sent = _sent_plan(task_mower, "async_edit_mower_task")
+    assert _plan_field(sent, "border_mode") == 1
+    assert _plan_field(sent, "obstacle_laps") == _plan_field(plan, "obstacle_laps")
+    assert sent.reserved_for_send()[2:] == plan.reserved_for_send()[2:]
+
+
+async def test_create_task_refuses_auto_no_go_laps_the_model_does_not_offer(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Auto no-go laps are gated on the model's obstacle-laps schema, like perimeter laps."""
+    task_mower = setup_task_mower(hass, entity_registry)
+    task_mower.coordinator.offers_auto_laps.side_effect = lambda code: (
+        code == WorkSettingCode.edge_mode
+    )
+
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_CREATE_TASK,
+            {"entity_id": task_mower.mower, "name": "Back lawn", "obstacle_laps": 100},
+            blocking=True,
+        )
+
+    assert err.value.translation_key == "auto_laps_unsupported"
+    assert err.value.translation_placeholders["field"] == "obstacle_laps"
+    task_mower.coordinator.async_create_mower_task.assert_not_awaited()
+
+
+async def test_edit_task_lets_a_schedule_keep_the_auto_no_go_laps_it_holds(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """A stored Auto value is fed back unchanged even when the schema does not offer it."""
+    plan = Plan(plan_id=_PLAN_ID, reserved="\x0b\x6e\x0a\x0a\x0a\x12\x14\x0a")
+    task_mower = setup_task_mower(hass, entity_registry, plan)
+    task_mower.coordinator.offers_auto_laps.return_value = False
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_EDIT_TASK,
+        {"entity_id": task_mower.buttons[_PLAN_ID], "obstacle_laps": 100},
+        blocking=True,
+    )
+
+    assert (
+        _plan_field(_sent_plan(task_mower, "async_edit_mower_task"), "obstacle_laps")
+        == 100
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
         pytest.param("edge_mode", 5, id="five-perimeter-laps"),
+        pytest.param("border_mode", 2, id="unknown-mow-order"),
+        pytest.param("obstacle_laps", 5, id="five-no-go-laps"),
         pytest.param("route_model", 4, id="unknown-path-pattern"),
         pytest.param("ultrasonic_barrier", 3, id="unknown-detection"),
         pytest.param("toward_mode", 3, id="unknown-angle-mode"),

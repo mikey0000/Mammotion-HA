@@ -1335,6 +1335,14 @@
           "name": "Szegélymód",
           "description": "Csak fűnyíró: szegélykörök száma nyírás előtt, 0–4, 100 = Automatikus."
         },
+        "border_mode": {
+          "name": "Nyírási sorrend",
+          "description": "Nyírási útvonal sorrendje (kerület először vagy rács először)."
+        },
+        "obstacle_laps": {
+          "name": "Tiltott zóna körök",
+          "description": "A tiltott zónák körüli körök száma."
+        },
         "route_model": {
           "name": "Útvonalminta",
           "description": "Csak fűnyíró: 0 = cikcakk, 1 = sakktábla, 2 = adaptív cikcakk, 3 = csak szegély."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Szegélymód",
           "description": "Csak fűnyíró."
+        },
+        "border_mode": {
+          "name": "Nyírási sorrend",
+          "description": "Nyírási útvonal sorrendje (kerület először vagy rács először)."
+        },
+        "obstacle_laps": {
+          "name": "Tiltott zóna körök",
+          "description": "A tiltott zónák körüli körök száma."
         },
         "route_model": {
           "name": "Útvonalminta",

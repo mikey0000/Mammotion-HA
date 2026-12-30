@@ -1335,6 +1335,14 @@
           "name": "Kantenmodus",
           "description": "Nur Mähroboter: Randrunden vor dem Mähen, 0–4, 100 = Automatisch."
         },
+        "border_mode": {
+          "name": "Mähreihenfolge",
+          "description": "Gibt an, in welcher Reihenfolge gemäht wird. (zuerst Eingrenzung oder Fläche)"
+        },
+        "obstacle_laps": {
+          "name": "Umrundungsanzahl für No-Go-Zonen",
+          "description": "Gibt an, wie viele Runden entlang der No-Go-Zonen durchgeführt werden."
+        },
         "route_model": {
           "name": "Fahrmuster",
           "description": "Nur Mähroboter: 0 = Zickzack, 1 = Schachbrett, 2 = adaptives Zickzack, 3 = nur Rand."
@@ -1440,6 +1448,14 @@
         "edge_mode": {
           "name": "Kantenmodus",
           "description": "Nur Mähroboter"
+        },
+        "border_mode": {
+          "name": "Mähreihenfolge",
+          "description": "Gibt an, in welcher Reihenfolge gemäht wird. (zuerst Eingrenzung oder Fläche)"
+        },
+        "obstacle_laps": {
+          "name": "Umrundungsanzahl für No-Go-Zonen",
+          "description": "Gibt an, wie viele Runden entlang der No-Go-Zonen durchgeführt werden."
         },
         "route_model": {
           "name": "Fahrmuster",
