@@ -26,7 +26,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
-from homeassistant.helpers.device_registry import DeviceEntry
+from homeassistant.helpers.device_registry import DeviceEntry, format_mac
 from homeassistant.helpers.device_registry import (
     async_get as async_get_device_registry,
 )
@@ -1291,7 +1291,21 @@ async def async_remove_config_entry_device(
     if device_identifier is None:
         return True
 
+    ble_devices: dict[str, str] = config_entry.data.get(CONF_BLE_DEVICES, {})
+
     if config_entry.state is not ConfigEntryState.LOADED:
+        if device_identifier in ble_devices:
+            hass.config_entries.async_update_entry(
+                config_entry,
+                data={
+                    **config_entry.data,
+                    CONF_BLE_DEVICES: {
+                        name: address
+                        for name, address in ble_devices.items()
+                        if name != device_identifier
+                    },
+                },
+            )
         await _async_forget_stored_device(hass, config_entry, device_identifier)
         return True
 
@@ -1304,12 +1318,19 @@ async def async_remove_config_entry_device(
     if device_identifier in cloud_listed:
         return False
 
-    ble_devices: dict[str, str] = config_entry.data.get(CONF_BLE_DEVICES, {})
     if (ble_address := ble_devices.get(device_identifier)) is None:
         await _async_forget_stored_device(hass, config_entry, device_identifier)
         return True
 
-    if bluetooth.async_address_present(hass, ble_address.upper(), connectable=False):
+    formatted_address = format_mac(ble_address)
+    shared_address = any(
+        format_mac(address) == formatted_address
+        for name, address in ble_devices.items()
+        if name != device_identifier
+    )
+    if not shared_address and bluetooth.async_address_present(
+        hass, ble_address.upper(), connectable=False
+    ):
         return False
 
     hass.config_entries.async_update_entry(
