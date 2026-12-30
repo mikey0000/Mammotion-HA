@@ -459,13 +459,15 @@ SENSOR_TYPES: tuple[MammotionSensorEntityDescription, ...] = (
     MammotionSensorEntityDescription(
         key="rtk_latitude",
         native_unit_of_measurement=DEGREE,
-        value_fn=lambda mower_data: mower_data.location.RTK.latitude * 180.0 / math.pi,
+        # ``location.device`` is the mower's live LLA position (degrees);
+        # ``location.RTK`` is only the fixed base-station / map origin (radians).
+        value_fn=lambda mower_data: mower_data.location.device.latitude,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionSensorEntityDescription(
         key="rtk_longitude",
         native_unit_of_measurement=DEGREE,
-        value_fn=lambda mower_data: mower_data.location.RTK.longitude * 180.0 / math.pi,
+        value_fn=lambda mower_data: mower_data.location.device.longitude,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     # MammotionSensorEntityDescription(
